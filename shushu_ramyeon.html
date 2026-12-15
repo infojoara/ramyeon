@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>슈슈의 라면가게 - 타이쿤 게임</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 커스텀 폰트 및 파스텔 딸기우유 배경 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFF0F6;
+            background-image:
+                radial-gradient(#FFD6E7 20%, transparent 20%),
+                radial-gradient(#FFE3EE 20%, transparent 20%);
+            background-position: 0 0, 14px 14px;
+            background-size: 28px 28px;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 귀여운 핑크-화이트 카페 어닝(차양) 패턴 */
+        .cafe-awning {
+            background: repeating-linear-gradient(
+                90deg,
+                #FF85B3 0px,
+                #FF85B3 24px,
+                #FFF5F8 24px,
+                #FFF5F8 48px
+            );
+            box-shadow: 0 4px 10px rgba(255, 117, 168, 0.25);
+        }
+
+        /* 말랑말랑 젤리 버블 버튼 효과 */
+        .btn-bubble {
+            transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 rgba(236, 72, 153, 0.22), 0 8px 14px rgba(244, 114, 182, 0.15);
+        }
+        .btn-bubble:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-bubble:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(236, 72, 153, 0.22), 0 2px 5px rgba(244, 114, 182, 0.15);
+        }
+
+        /* 선택된 재료 도구 하이라이트 (하트 핑크 글로우) */
+        .tool-selected {
+            transform: translateY(-6px) scale(1.06);
+            box-shadow: 0 0 0 4px #FF5C97, 0 10px 20px rgba(255, 92, 151, 0.38) !important;
+            background-color: #FFF0F6 !important;
+        }
+
+        /* 몽글몽글 하트 김 애니메이션 */
+        @keyframes steamRise {
+            0% { transform: translateY(0) scale(0.7); opacity: 0; }
+            40% { opacity: 0.95; }
+            100% { transform: translateY(-30px) scale(1.25); opacity: 0; }
+        }
+        .steam-particle {
+            animation: steamRise 1.4s infinite ease-out;
+        }
+        .steam-delay-1 { animation-delay: 0.45s; }
+        .steam-delay-2 { animation-delay: 0.9s; }
+
+        /* 냄비 보글보글 흔들림 */
+        @keyframes boilShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-1.5px, 1px) rotate(-1deg); }
+            50% { transform: translate(1.5px, -1px) rotate(1deg); }
+            75% { transform: translate(-1px, -1px) rotate(-0.5deg); }
+        }
+        .boiling-pot {
+            animation: boilShake 0.28s infinite;
+        }
+
+        /* 캐릭터 통통 뛰는 대기 애니메이션 */
+        @keyframes cuteBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .cute-bob {
+            animation: cuteBob 2.2s ease-in-out infinite;
+        }
+
+        /* 가스불 일렁임 */
+        @keyframes flameFlicker {
+            0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.9; }
+            50% { transform: scaleY(1.2) scaleX(0.92); opacity: 1; }
+        }
+        .flame-active {
+            animation: flameFlicker 0.22s infinite alternate;
+        }
+
+        /* 수익 팝업 떠오르는 효과 */
+        @keyframes floatUpFade {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-45px) scale(1.15); opacity: 0; }
+        }
+        .float-score {
+            animation: floatUpFade 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* 손님 등장 애니메이션 */
+        @keyframes popIn {
+            0% { transform: scale(0.55) translateY(22px); opacity: 0; }
+            70% { transform: scale(1.06) translateY(-4px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .customer-enter {
+            animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 파스텔 로즈골드/크림 냄비 그라데이션 */
+        .pot-metal {
+            background: radial-gradient(circle at 30% 25%, #FFF4B8 0%, #FFD166 55%, #F4A261 100%);
+            box-shadow: inset 0 -4px 8px rgba(190, 90, 60, 0.25), 0 6px 14px rgba(244, 114, 182, 0.28);
+            border: 2.5px solid #FFF8E7;
+        }
+        .pot-burnt {
+            background: radial-gradient(circle at 35% 30%, #7C6A75 0%, #4A3D46 70%, #2B2228 100%) !important;
+            border-color: #6B5B66 !important;
+        }
+
+        /* 귀여운 파스텔 키보드 키캡 뱃지 */
+        .keycap-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            font-family: 'Jua', sans-serif;
+            font-size: 11px;
+            line-height: 1;
+            color: #DB2777;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF0F6 100%);
+            border: 1.5px solid #F9A8D4;
+            border-bottom-width: 3px;
+            border-radius: 7px;
+            box-shadow: 0 2px 4px rgba(244, 114, 182, 0.2);
+        }
+
+        /* 키보드 입력 시 냄비/손님 눌림 피드백 */
+        @keyframes keyPressPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .key-pressed {
+            animation: keyPressPop 0.16s ease-out;
+        }
+
+        /* 2D 인테리어 룸 스타일 */
+        .room-wall-pink {
+            background: repeating-linear-gradient(90deg, #FFE4EF 0px, #FFE4EF 22px, #FFF5F9 22px, #FFF5F9 44px);
+        }
+        .room-wall-lavender {
+            background-color: #F3E8FF;
+            background-image: linear-gradient(90deg, rgba(192,132,252,0.18) 50%, transparent 50%),
+                              linear-gradient(rgba(192,132,252,0.18) 50%, transparent 50%);
+            background-size: 28px 28px;
+        }
+        .room-wall-mint {
+            background: repeating-linear-gradient(90deg, #DCFCE7 0px, #DCFCE7 20px, #F0FDF4 20px, #F0FDF4 40px);
+        }
+        .room-wall-star {
+            background: radial-gradient(circle at 20% 30%, #FDE68A 2px, transparent 3px),
+                        radial-gradient(circle at 75% 60%, #FDE68A 2px, transparent 3px),
+                        radial-gradient(circle at 50% 25%, #FFFFFF 1.5px, transparent 2.5px),
+                        linear-gradient(180deg, #4C1D95 0%, #7C3AED 100%);
+            background-size: 90px 70px, 110px 80px, 70px 60px, 100% 100%;
+        }
+
+        .room-floor-wood {
+            background: repeating-linear-gradient(0deg, #FFF3E0 0px, #FFF3E0 28px, #FFE4C4 28px, #FFE4C4 30px);
+        }
+        .room-floor-checker {
+            background-color: #FFF0F6;
+            background-image: conic-gradient(#FFD6E7 90deg, #FFF5F8 90deg 180deg, #FFD6E7 180deg 270deg, #FFF5F8 270deg);
+            background-size: 40px 40px;
+        }
+        .room-floor-peach {
+            background: radial-gradient(circle at 50% 50%, #FFE4D6 0%, #FFD4C2 100%);
+        }
+        .room-floor-marble {
+            background: linear-gradient(135deg, #FDF2F8 0%, #EDE9FE 50%, #E0F2FE 100%);
+        }
+
+        /* 2D 자유 배치 스테이지 & 가구 스타일 */
+        .room-grid-overlay {
+            background-image:
+                linear-gradient(to right, rgba(244, 114, 182, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(244, 114, 182, 0.22) 1px, transparent 1px);
+            background-size: 10% 16.666%;
+        }
+        .furniture-item {
+            position: absolute;
+            transform: translate(-50%, -85%);
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            transition: filter 0.15s ease;
+        }
+        .furniture-item:active {
+            cursor: grabbing;
+        }
+        .furniture-item.is-selected {
+            filter: drop-shadow(0 0 0 #FF5C97) drop-shadow(0 0 8px rgba(255, 92, 151, 0.65));
+        }
+        .furniture-item.is-selected::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 2.5px dashed #FF4D8D;
+            border-radius: 16px;
+            pointer-events: none;
+            background: rgba(255, 92, 151, 0.08);
+        }
+        @keyframes furniturePop {
+            0% { transform: translate(-50%, -85%) scale(0.4); opacity: 0; }
+            75% { transform: translate(-50%, -85%) scale(1.08); opacity: 1; }
+            100% { transform: translate(-50%, -85%) scale(1); opacity: 1; }
+        }
+        .furniture-pop {
+            animation: furniturePop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes fairyWander {
+            0%, 100% { transform: translate(-50%, -85%) translateY(0); }
+            50% { transform: translate(-50%, -85%) translateY(-4px); }
+        }
+        .room-visitor {
+            position: absolute;
+            pointer-events: none;
+            animation: fairyWander 1.8s ease-in-out infinite;
+            transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-rose-950">
+
+    <!-- 메인 게임 컨테이너 -->
+    <div id="game-wrapper" class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2rem] shadow-[0_16px_40px_rgba(255,105,165,0.28)] border-4 border-pink-300 overflow-hidden flex flex-col relative">
+        
+        <!-- 1. 상단 HUD (상태바 - 핑크 딸기 크림 스타일) -->
+        <header class="bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md relative">
+            <div class="flex items-center gap-2">
+                <!-- 미니 슈슈핑 마스코트 아이콘 -->
+                <div id="hud-mascot" class="w-11 h-11 bg-white/90 rounded-full p-0.5 shadow-inner border-2 border-pink-200 flex items-center justify-center shrink-0"></div>
+                <div>
+                    <h1 class="font-jua text-xl sm:text-2xl tracking-wide leading-none drop-shadow-sm flex items-center gap-1">
+                        슈슈핑의 라면가게 <span class="text-sm sm:text-base">🎀</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-pink-100 font-bold mt-0.5" id="day-badge">DAY 1 · 목표 매출 ₩5,000</p>
+                </div>
+            </div>
+
+            <!-- 중앙 스탯 (보유 금액, 남은 시간, 콤보) -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/40 shadow-sm">
+                    <span class="text-sm sm:text-base">🩷</span>
+                    <span id="hud-money" class="font-jua text-lg sm:text-xl text-yellow-100 drop-shadow-sm">₩0</span>
+                </div>
+                <div class="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/40 shadow-sm">
+                    <span class="text-sm sm:text-base">⏰</span>
+                    <span id="hud-time" class="font-jua text-lg sm:text-xl">01:30</span>
+                </div>
+                <div id="hud-combo-box" class="hidden bg-yellow-300 text-rose-700 px-3 py-1 rounded-full border-2 border-white shadow animate-bounce">
+                    <span id="hud-combo" class="font-jua text-sm">🔥 2 COMBO!</span>
+                </div>
+            </div>
+
+            <!-- 우측 컨트롤 (인테리어, 음소거, 도움말) -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="openInteriorModal()" class="bg-yellow-300/95 hover:bg-yellow-200 text-rose-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition border-2 border-white/80 shadow-sm flex items-center gap-1" title="2D 가게 꾸미기 & 확장 (I)">
+                    <span>🏠 꾸미기</span>
+                    <span class="hidden sm:inline text-[10px] bg-white/70 px-1.5 py-0.5 rounded-md">I</span>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="bg-white/25 hover:bg-white/35 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition border border-white/30 flex items-center gap-1" title="소리 켜기/끄기 (M)">
+                    <span>🔊</span>
+                    <span class="hidden sm:inline text-[10px] bg-white/30 px-1.5 py-0.5 rounded-md">M</span>
+                </button>
+                <button onclick="openHelpModal()" class="bg-white/25 hover:bg-white/35 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition border border-white/30 flex items-center gap-1" title="도움말 (H)">
+                    <span>🎀 방법</span>
+                    <span class="hidden sm:inline text-[10px] bg-white/30 px-1.5 py-0.5 rounded-md">H</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 귀여운 카페 어닝(차양) 장식 -->
+        <div class="cafe-awning h-3.5 w-full border-b-2 border-pink-300"></div>
+
+        <!-- 2. 손님 카운터 영역 (상단 - 파스텔 핑크 카페) -->
+        <section id="customer-area" class="bg-gradient-to-b from-pink-50 via-rose-50/70 to-amber-50/60 p-3 sm:p-4 border-b-4 border-pink-200 relative min-h-[180px] sm:min-h-[205px]">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-rose-600 bg-white/90 px-3 py-1 rounded-full border border-pink-200 shadow-sm">
+                    ✨ 요정 손님 카운터 (완성된 라면을 누르면 짠! 서빙돼요)
+                </span>
+                <span id="hud-served" class="text-xs font-bold text-pink-700 bg-pink-100/90 px-2.5 py-1 rounded-full">오늘 판매: 0그릇</span>
+            </div>
+
+            <!-- 3개의 손님 슬롯 -->
+            <div id="customers-grid" class="grid grid-cols-3 gap-2 sm:gap-4 h-full">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 3. 주방 가스레인지 영역 (중앙 - 딸기크림 파스텔 키친) -->
+        <section class="bg-gradient-to-b from-rose-100/90 via-pink-100/80 to-rose-200/75 p-3 sm:p-5 relative shadow-inner">
+            <div class="flex justify-between items-center mb-2.5">
+                <span class="text-xs font-bold text-rose-700 flex items-center gap-1 bg-white/80 px-3 py-1 rounded-full border border-pink-200">
+                    💖 핑크 매직 키친 <span class="text-rose-400 font-normal hidden sm:inline">(재료를 고르고 냄비를 톡! 눌러요)</span>
+                </span>
+                <span id="selected-tool-indicator" class="text-xs font-bold bg-gradient-to-r from-pink-500 to-rose-400 text-white px-3 py-1 rounded-full shadow-sm border border-pink-200">
+                    선택됨: 🫖 물 주전자
+                </span>
+            </div>
+
+            <!-- 4개의 화구 그리드 -->
+            <div id="stoves-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 4. 재료 선반 및 도구 영역 (하단 - 캔디 파스텔 선반) -->
+        <section class="bg-gradient-to-r from-pink-50 via-white to-pink-50 p-3 sm:p-4 border-t-4 border-pink-200">
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-2.5" id="ingredients-bar">
+                <!-- 물 주전자 -->
+                <button data-tool="water" onclick="selectTool('water')" class="tool-btn btn-bubble bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-sky-600 !border-sky-300">1</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🫖</span>
+                    <span class="font-jua text-xs sm:text-sm text-sky-700 mt-0.5">물 붓기</span>
+                </button>
+                <!-- 라면 사리 -->
+                <button data-tool="noodle" onclick="selectTool('noodle')" class="tool-btn btn-bubble bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-amber-600 !border-amber-300">2</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🍜</span>
+                    <span class="font-jua text-xs sm:text-sm text-amber-700 mt-0.5">면 사리</span>
+                </button>
+                <!-- 라면 스프 -->
+                <button data-tool="soup" onclick="selectTool('soup')" class="tool-btn btn-bubble bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-rose-600 !border-rose-300">3</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🌶️</span>
+                    <span class="font-jua text-xs sm:text-sm text-rose-700 mt-0.5">매콤스프</span>
+                </button>
+                <!-- 계란 -->
+                <button data-tool="egg" onclick="selectTool('egg')" class="tool-btn btn-bubble bg-orange-50 hover:bg-orange-100 border-2 border-orange-200 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-orange-600 !border-orange-300">4</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🥚</span>
+                    <span class="font-jua text-xs sm:text-sm text-orange-700 mt-0.5">계란톡</span>
+                </button>
+                <!-- 대파 -->
+                <button data-tool="greenonion" onclick="selectTool('greenonion')" class="tool-btn btn-bubble bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-emerald-600 !border-emerald-300">5</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🥬</span>
+                    <span class="font-jua text-xs sm:text-sm text-emerald-700 mt-0.5">파 송송</span>
+                </button>
+                <!-- 치즈 (상점에서 해금 가능) -->
+                <button id="tool-cheese" data-tool="cheese" onclick="selectTool('cheese')" class="tool-btn btn-bubble bg-yellow-50 hover:bg-yellow-100 border-2 border-yellow-300 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative opacity-55">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-yellow-700 !border-yellow-400">6</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🧀</span>
+                    <span id="cheese-label" class="font-jua text-xs sm:text-sm text-yellow-700 mt-0.5">🔒 치즈</span>
+                </button>
+                <!-- 냄비 비우기 (쓰레기통) -->
+                <button data-tool="trash" onclick="selectTool('trash')" class="tool-btn btn-bubble bg-purple-50 hover:bg-purple-100 border-2 border-purple-200 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center relative col-span-2 sm:col-span-1">
+                    <span class="keycap-badge absolute top-1 left-1.5 !text-purple-600 !border-purple-300">7</span>
+                    <span class="text-2xl sm:text-3xl drop-shadow-sm">🫧</span>
+                    <span class="font-jua text-xs sm:text-sm text-purple-700 mt-0.5">비우기</span>
+                </button>
+            </div>
+
+            <!-- 한눈에 보는 키보드 단축키 가이드 바 -->
+            <div class="mt-3 pt-2.5 border-t border-pink-200/80 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-rose-700 font-bold">
+                <span class="text-pink-500 flex items-center gap-1">⌨️ 키보드 조작:</span>
+                <span class="flex items-center gap-1">재료 <kbd class="keycap-badge">1</kbd>~<kbd class="keycap-badge">6</kbd></span>
+                <span class="flex items-center gap-1">비우기 <kbd class="keycap-badge">7</kbd></span>
+                <span class="flex items-center gap-1">냄비(조리/서빙) <kbd class="keycap-badge">Q</kbd><kbd class="keycap-badge">W</kbd><kbd class="keycap-badge">E</kbd><kbd class="keycap-badge">R</kbd></span>
+                <span class="flex items-center gap-1">손님 서빙 <kbd class="keycap-badge">A</kbd><kbd class="keycap-badge">S</kbd><kbd class="keycap-badge">D</kbd></span>
+                <span class="flex items-center gap-1">가게 꾸미기 <kbd class="keycap-badge">I</kbd></span>
+            </div>
+        </section>
+
+        <!-- 토스트 알림 컨테이너 -->
+        <div id="toast-container" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1 w-11/12 max-w-md"></div>
+
+        <!-- ==================== 오버레이 모달들 ==================== -->
+
+        <!-- A. 타이틀 / 시작 모달 -->
+        <div id="modal-start" class="absolute inset-0 z-50 bg-pink-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-gradient-to-b from-white to-pink-50 rounded-[2rem] max-w-md w-full p-6 text-center border-4 border-pink-300 shadow-[0_20px_50px_rgba(255,92,151,0.35)] relative overflow-hidden">
+                <!-- 상단 리본 장식 -->
+                <div class="cafe-awning h-3 w-full absolute top-0 left-0"></div>
+                <!-- 슈슈핑 마스코트 -->
+                <div id="start-mascot" class="w-28 h-28 mx-auto mt-2 mb-1 cute-bob flex items-center justify-center"></div>
+                <span class="inline-block bg-pink-100 text-pink-600 text-xs font-bold px-3 py-0.5 rounded-full mb-1 border border-pink-200">✨ 츄~ 사랑의 라면 매직! ✨</span>
+                <h2 class="font-jua text-3xl sm:text-4xl text-pink-500 drop-shadow-sm mb-1">슈슈핑의 라면가게</h2>
+                <p class="text-xs sm:text-sm text-rose-400 font-bold mb-4">귀여운 요정 손님들에게 보글보글 라면을 만들어줘, 츄!</p>
+                
+                <div class="bg-white/90 rounded-2xl p-3.5 text-left text-xs sm:text-sm space-y-2 mb-5 border-2 border-pink-200 text-rose-900 shadow-sm">
+                    <p>🩷 <strong class="text-sky-500">물</strong>을 붓고 <strong class="text-amber-500">면</strong>과 <strong class="text-rose-500">스프</strong>를 넣어 끓여줘, 츄!</p>
+                    <p>🎀 요정 손님이 원하는 <strong>토핑(계란, 파, 치즈)</strong>을 쏙 넣어줘!</p>
+                    <p>✨ 게이지가 <strong class="text-emerald-500">초록색(완벽!)</strong>일 때 냄비를 톡 누르면 자동 서빙!</p>
+                    <p>⌨️ <strong>키보드 운영</strong>: 재료(<code>1~6</code>), 비우기(<code>7</code>), 냄비(<code>Q/W/E/R</code>), 손님(<code>A/S/D</code>)!</p>
+                </div>
+
+                <button onclick="startGame()" class="btn-bubble w-full bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 hover:from-pink-500 hover:to-rose-500 text-white font-jua text-2xl py-3.5 rounded-2xl border-2 border-white/60">
+                    💖 라면가게 오픈하기!
+                </button>
+            </div>
+        </div>
+
+        <!-- B. 일일 정산 및 업그레이드 상점 모달 -->
+        <div id="modal-shop" class="hidden absolute inset-0 z-50 bg-pink-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+            <div class="bg-gradient-to-b from-white to-pink-50 rounded-[2rem] max-w-lg w-full p-5 sm:p-6 border-4 border-pink-300 shadow-2xl my-auto relative overflow-hidden">
+                <div class="cafe-awning h-3 w-full absolute top-0 left-0"></div>
+                <div class="flex items-center justify-center gap-3 mt-2 mb-3">
+                    <div id="shop-mascot" class="w-16 h-16 shrink-0 cute-bob"></div>
+                    <div class="text-left">
+                        <span class="inline-block bg-pink-100 text-pink-600 font-bold text-xs px-2.5 py-0.5 rounded-full mb-1 border border-pink-200" id="shop-day-title">DAY 1 영업 종료!</span>
+                        <h2 class="font-jua text-2xl sm:text-3xl text-pink-500 leading-none">🎀 슈슈핑 마법 상점</h2>
+                    </div>
+                </div>
+
+                <!-- 오늘의 실적 요약 -->
+                <div class="grid grid-cols-3 gap-2 bg-white p-3 rounded-2xl border-2 border-pink-200 mb-4 text-center shadow-sm">
+                    <div>
+                        <div class="text-[11px] text-rose-400 font-bold">판매 라면</div>
+                        <div id="stat-served" class="font-jua text-lg text-rose-800">0그릇</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-rose-400 font-bold">오늘 매출</div>
+                        <div id="stat-earned" class="font-jua text-lg text-pink-500">₩0</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-rose-400 font-bold">보유 하트머니</div>
+                        <div id="stat-total-money" class="font-jua text-lg text-emerald-500">₩0</div>
+                    </div>
+                </div>
+
+                <!-- 업그레이드 아이템 목록 -->
+                <div class="space-y-2 mb-4 max-h-56 overflow-y-auto pr-1" id="shop-items-list">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="openInteriorModal(true)" class="btn-bubble w-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-amber-400 hover:to-yellow-500 text-rose-800 font-jua text-lg py-3 rounded-2xl border-2 border-white/70">
+                        🏠 2D 가게 꾸미기 & 확장
+                    </button>
+                    <button onclick="startNextDay()" class="btn-bubble w-full bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600 text-white font-jua text-lg py-3 rounded-2xl border-2 border-white/50">
+                        🌸 다음 날 장사 시작!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- D. 2D 라면가게 확장 & 인테리어 공간 모달 -->
+        <div id="modal-interior" class="hidden absolute inset-0 z-50 bg-pink-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+            <div class="bg-gradient-to-b from-white to-pink-50 rounded-[2rem] max-w-4xl w-full p-4 sm:p-5 border-4 border-pink-300 shadow-2xl my-auto relative overflow-hidden flex flex-col max-h-[95vh]">
+                <div class="cafe-awning h-3 w-full absolute top-0 left-0"></div>
+
+                <!-- 인테리어 상단 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🏠</span>
+                        <div>
+                            <h2 class="font-jua text-xl sm:text-2xl text-pink-500 leading-none">슈슈핑의 2D 마이 라면가게</h2>
+                            <p class="text-[11px] sm:text-xs text-rose-400 font-bold mt-0.5" id="interior-room-subtitle">Lv.1 아담한 분식집 (6×4) · 매력도 보너스 +₩0/그릇</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full font-jua text-sm border border-pink-200">
+                            ✨ 매력도 <span id="interior-charm">0</span>
+                        </div>
+                        <div class="bg-yellow-100 text-amber-700 px-3 py-1 rounded-full font-jua text-sm border border-yellow-300">
+                            🩷 <span id="interior-money">₩0</span>
+                        </div>
+                        <button onclick="closeInteriorModal()" class="btn-bubble bg-rose-400 hover:bg-rose-500 text-white font-jua text-sm px-3.5 py-1.5 rounded-full">
+                            닫기 ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2D 공간 + 상점/보관함 레이아웃 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-y-auto pr-0.5">
+                    <!-- 왼쪽: 실제 2D 라면가게 공간 -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <!-- 현재 배치 상태 & 도구 바 -->
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white px-3 py-2 rounded-2xl border-2 border-pink-200 mb-2 text-xs">
+                            <span id="interior-mode-status" class="font-bold text-rose-600 truncate">👆 가구를 드래그해 자유롭게 옮기고, 클릭해서 반전·회수해요!</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="btn-toggle-snap" onclick="toggleGridSnap()" class="bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-200 font-bold px-2.5 py-1 rounded-full transition text-[11px]">
+                                    🧲 스냅: OFF
+                                </button>
+                                <button id="btn-cancel-place" onclick="cancelPlacementMode()" class="hidden bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold px-2.5 py-1 rounded-full transition text-[11px]">
+                                    배치 취소
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2D 룸 캔버스 (벽면 + 자유 배치 바닥 스테이지) -->
+                        <div class="rounded-3xl border-4 border-pink-300 overflow-hidden shadow-inner bg-white flex flex-col relative">
+                            <!-- 2D 가게 벽면 -->
+                            <div id="room-wall" class="room-wall-pink h-20 sm:h-24 relative border-b-4 border-pink-300/90 flex items-end justify-between px-4 pb-2 overflow-hidden shrink-0">
+                                <!-- 창문 장식 -->
+                                <div class="w-16 h-12 sm:w-20 sm:h-14 bg-sky-100/90 border-4 border-white rounded-t-2xl shadow-sm relative overflow-hidden">
+                                    <div class="absolute inset-x-0 top-1/2 h-1 bg-white"></div>
+                                    <div class="absolute inset-y-0 left-1/2 w-1 bg-white"></div>
+                                    <span class="absolute top-1 left-1.5 text-xs">☁️</span>
+                                    <span class="absolute bottom-1 right-1.5 text-[10px]">🌸</span>
+                                </div>
+                                <!-- 중앙 간판 & 카운터 -->
+                                <div class="flex flex-col items-center">
+                                    <div class="bg-white/95 border-2 border-pink-300 rounded-full px-3 py-0.5 shadow-sm mb-1">
+                                        <span class="font-jua text-xs sm:text-sm text-pink-500">🍜 SHUSHU RAMEN 🎀</span>
+                                    </div>
+                                    <div id="room-owner-mascot" class="w-11 h-11 sm:w-12 sm:h-12 cute-bob -mb-2 z-10"></div>
+                                </div>
+                                <!-- 벽 시계 / 메뉴판 장식 -->
+                                <div class="w-14 h-12 sm:w-16 sm:h-14 bg-amber-50/95 border-2 border-amber-300 rounded-xl shadow-sm flex flex-col items-center justify-center text-[10px] font-jua text-amber-700">
+                                    <span>📜 MENU</span>
+                                    <span class="text-[9px] text-rose-500">라면 맛집</span>
+                                </div>
+                            </div>
+
+                            <!-- 2D 자유 배치 바닥 스테이지 (확장에 따라 실제 공간 높이와 여유가 커짐) -->
+                            <div id="room-floor" class="room-floor-wood relative w-full transition-all duration-300 overflow-hidden" style="height: 245px;">
+                                <!-- 격자 안내선 (배치 모드 또는 스냅 ON 시 표시) -->
+                                <div id="room-grid-guide" class="room-grid-overlay absolute inset-0 pointer-events-none opacity-0 transition-opacity"></div>
+                                <!-- 바닥 스테이지 (클릭으로 배치 & 가구 자유 드래그) -->
+                                <div id="room-stage" class="absolute inset-0">
+                                    <!-- JS로 SVG 가구 및 미니 요정 손님 동적 렌더링 -->
+                                </div>
+                                <!-- 배치 모드 안내 오버레이 뱃지 -->
+                                <div id="room-placing-hint" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-40 bg-emerald-500/95 text-white font-jua text-xs px-3 py-1 rounded-full shadow-md border border-white">
+                                    ✨ 원하는 바닥 위치를 톡 눌러 배치해요!
+                                </div>
+                            </div>
+
+                            <!-- 선택된 가구 전용 플로팅 액션바 -->
+                            <div id="selected-furniture-bar" class="hidden bg-pink-50/95 border-t-2 border-pink-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                                <span id="selected-furniture-name" class="font-jua text-xs sm:text-sm text-rose-700">선택됨: 핑크 라면 테이블</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="flipSelectedFurniture()" class="btn-bubble bg-white hover:bg-pink-100 text-pink-600 border border-pink-300 font-jua text-xs px-2.5 py-1 rounded-xl">
+                                        🔄 좌우 반전
+                                    </button>
+                                    <button onclick="storeSelectedFurniture()" class="btn-bubble bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-jua text-xs px-2.5 py-1 rounded-xl">
+                                        🎒 보관함 회수
+                                    </button>
+                                    <button onclick="deselectFurniture()" class="bg-pink-200/70 hover:bg-pink-200 text-rose-700 font-bold text-xs px-2 py-1 rounded-xl">
+                                        완료
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 공간 확장 컨트롤 바 -->
+                        <div class="mt-2.5 bg-white rounded-2xl p-3 border-2 border-pink-200 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                            <div class="text-left">
+                                <div class="font-jua text-sm sm:text-base text-rose-700 flex items-center gap-1.5">
+                                    <span>📐 가게 공간 확장</span>
+                                    <span id="room-level-badge" class="text-[11px] bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full">Lv.1 / 3</span>
+                                </div>
+                                <p id="room-expand-desc" class="text-[11px] text-rose-400">넓어질수록 더 많은 가구를 놓고 매력도를 높일 수 있어요!</p>
+                            </div>
+                            <button id="btn-expand-room" onclick="expandRoom()" class="btn-bubble bg-gradient-to-r from-pink-400 to-rose-500 text-white font-jua text-xs sm:text-sm px-4 py-2 rounded-xl">
+                                확장하기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: 가구 상점 / 내 보관함 / 벽지·바닥 탭 -->
+                    <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-pink-200 p-3 flex flex-col shadow-sm">
+                        <!-- 탭 버튼 -->
+                        <div class="grid grid-cols-3 gap-1.5 mb-3 bg-pink-50 p-1 rounded-2xl border border-pink-200">
+                            <button id="tab-furniture" onclick="switchInteriorTab('furniture')" class="font-jua text-xs sm:text-sm py-1.5 rounded-xl bg-pink-400 text-white shadow-sm transition">
+                                🪑 가구 상점
+                            </button>
+                            <button id="tab-inventory" onclick="switchInteriorTab('inventory')" class="font-jua text-xs sm:text-sm py-1.5 rounded-xl text-rose-500 hover:bg-white/70 transition">
+                                🎒 보관함
+                            </button>
+                            <button id="tab-theme" onclick="switchInteriorTab('theme')" class="font-jua text-xs sm:text-sm py-1.5 rounded-xl text-rose-500 hover:bg-white/70 transition">
+                                🎨 벽지·바닥
+                            </button>
+                        </div>
+
+                        <!-- 탭 콘텐츠 영역 -->
+                        <div id="interior-tab-content" class="space-y-2 overflow-y-auto max-h-72 lg:max-h-[340px] pr-1">
+                            <!-- JS 동적 렌더링 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- C. 도움말 모달 -->
+        <div id="modal-help" class="hidden absolute inset-0 z-50 bg-pink-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-gradient-to-b from-white to-pink-50 rounded-[2rem] max-w-md w-full p-5 border-4 border-pink-300 shadow-2xl">
+                <h3 class="font-jua text-2xl text-pink-500 mb-3 text-center">🎀 슈슈핑의 라면 레시피</h3>
+                <ul class="text-xs sm:text-sm space-y-2 text-rose-900 bg-white p-4 rounded-2xl border-2 border-pink-200 mb-4">
+                    <li>• <strong>필수 재료</strong>: 🫖물 + 🍜면 + 🌶️스프가 모두 들어가야 보글보글 끓어요!</li>
+                    <li>• <strong>토핑 추가</strong>: 요정 손님 말풍선에 🥚계란, 🥬파, 🧀치즈가 있다면 꼭 넣어줘요!</li>
+                    <li>• <strong>황금 타이밍</strong>: 게이지가 <span class="text-emerald-500 font-bold">초록색(완성!)</span>일 때 냄비를 누르면 즉시 서빙돼요.</li>
+                    <li>• <strong>주의사항</strong>: 100%를 넘기면 타버려요! 🫧비우기 도구로 냄비를 닦아주세요.</li>
+                    <li>• <strong>키보드 단축키</strong>:
+                        <div class="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px] bg-pink-50/80 p-2 rounded-xl border border-pink-200">
+                            <span>• 재료 선택: <code>1 ~ 6</code></span>
+                            <span>• 냄비 비우기: <code>7</code> / <code>Back</code></span>
+                            <span>• 냄비 1~4번: <code>Q W E R</code></span>
+                            <span>• 손님 1~3번: <code>A S D</code></span>
+                            <span>• 가게 꾸미기: <code>I</code></span>
+                            <span>• 소리/도움말: <code>M</code> / <code>H</code></span>
+                        </div>
+                    </li>
+                </ul>
+                <button onclick="closeHelpModal()" class="btn-bubble w-full bg-gradient-to-r from-pink-400 to-rose-400 text-white font-jua text-lg py-2.5 rounded-2xl">
+                    알겠어, 츄! 계속하기 💖
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 게임 로직 스크립트 -->
+    <script>
+        // ==========================================
+        // 1. 사운드 매니저 (Tone.js 합성음)
+        // ==========================================
+        let soundEnabled = true;
+        let audioInitialized = false;
+        let synth, metalSynth, noiseSynth;
+
+        async function initAudio() {
+            if (audioInitialized) return;
+            try {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+                }).toDestination();
+                synth.volume.value = -8;
+
+                noiseSynth = new Tone.NoiseSynth({
+                    noise: { type: "pink" },
+                    envelope: { attack: 0.02, decay: 0.15, sustain: 0 }
+                }).toDestination();
+                noiseSynth.volume.value = -14;
+
+                audioInitialized = true;
+            } catch (err) {
+                console.warn("Audio init skipped:", err);
+            }
+        }
+
+        function playSFX(type) {
+            if (!soundEnabled || !audioInitialized) return;
+            try {
+                const now = Tone.now();
+                switch (type) {
+                    case 'water':
+                        noiseSynth.triggerAttackRelease("16n", now);
+                        synth.triggerAttackRelease("C4", "16n", now);
+                        break;
+                    case 'plop':
+                        synth.triggerAttackRelease("E5", "32n", now);
+                        break;
+                    case 'ready':
+                        synth.triggerAttackRelease(["G5", "C6"], "16n", now);
+                        break;
+                    case 'serve':
+                        synth.triggerAttackRelease("C5", "16n", now);
+                        synth.triggerAttackRelease("E5", "16n", now + 0.07);
+                        synth.triggerAttackRelease("G5", "8n", now + 0.14);
+                        break;
+                    case 'burn':
+                        synth.triggerAttackRelease("C3", "8n", now);
+                        synth.triggerAttackRelease("B2", "8n", now + 0.1);
+                        break;
+                    case 'trash':
+                        noiseSynth.triggerAttackRelease("8n", now);
+                        break;
+                    case 'buy':
+                        synth.triggerAttackRelease(["F5", "A5", "C6"], "8n", now);
+                        break;
+                    case 'error':
+                        synth.triggerAttackRelease("A3", "16n", now);
+                        break;
+                }
+            } catch (e) { /* 오디오 오류 무시 */ }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            btn.querySelector('span').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ==========================================
+        // 2. 게임 데이터 & 상태 관리
+        // ==========================================
+        const DAY_DURATION = 90; // 하루 90초
+
+        const RECIPES = [
+            { id: 'basic', name: '기본 라면', toppings: [], basePrice: 2500, icon: '🍜', unlocked: true },
+            { id: 'egg', name: '계란 라면', toppings: ['egg'], basePrice: 3200, icon: '🍜🥚', unlocked: true },
+            { id: 'onion', name: '파송송 라면', toppings: ['greenonion'], basePrice: 3200, icon: '🍜🥬', unlocked: true },
+            { id: 'special', name: '스페셜 라면', toppings: ['egg', 'greenonion'], basePrice: 4000, icon: '🍜✨', unlocked: true },
+            { id: 'cheese', name: '치즈 라면', toppings: ['cheese'], basePrice: 4500, icon: '🍜🧀', unlocked: false },
+            { id: 'king', name: '슈슈핑 황제라면', toppings: ['egg', 'greenonion', 'cheese'], basePrice: 6000, icon: '👑🍜', unlocked: false }
+        ];
+
+        // 하츄핑 스타일의 귀여운 요정 손님들!
+        const CUSTOMERS_POOL = [
+            { name: '하츄핑 친구', charId: 'heart', patience: 32 },
+            { name: '크림핑', charId: 'cream', patience: 28 },
+            { name: '소다핑', charId: 'soda', patience: 26 },
+            { name: '라벤더핑', charId: 'lavender', patience: 36 },
+            { name: '멜론핑', charId: 'melon', patience: 34 },
+            { name: '베리핑', charId: 'berry', patience: 25 }
+        ];
+
+        // 캐릭터별 파스텔 컬러 테마
+        const CHARACTER_THEMES = {
+            shushu:   { hair: '#FF75A8', hairDark: '#E64980', acc: '#FFE066', eye: '#D6336C', dress: '#FF9EBB', style: 'heartBuns' },
+            heart:    { hair: '#FF85B3', hairDark: '#E8538A', acc: '#FFF0F6', eye: '#E64980', dress: '#FFB3CE', style: 'heartBuns' },
+            cream:    { hair: '#FFE082', hairDark: '#F5B841', acc: '#FF85B3', eye: '#D97706', dress: '#FFF3BF', style: 'twinTails' },
+            soda:     { hair: '#74C0FC', hairDark: '#339AF0', acc: '#FFE066', eye: '#1C7ED6', dress: '#A5D8FF', style: 'starBob' },
+            lavender: { hair: '#D0BFFF', hairDark: '#9775FA', acc: '#FF85B3', eye: '#7048E8', dress: '#E5DBFF', style: 'ribbonBun' },
+            melon:    { hair: '#8CE99A', hairDark: '#40C057', acc: '#FFE066', eye: '#2F9E44', dress: '#B2F2BB', style: 'sproutBob' },
+            berry:    { hair: '#FFA8A8', hairDark: '#FA5252', acc: '#FFFFFF', eye: '#E03131', dress: '#FFC9C9', style: 'twinTails' }
+        };
+
+        /**
+         * 하츄핑 감성의 반짝이는 치비 요정 캐릭터 SVG 생성 함수
+         * @param {string} charId - 캐릭터 테마 ID
+         * @param {'happy'|'worried'|'angry'} mood - 현재 기분(인내심 상태)
+         */
+        function getCuteCharacterSVG(charId, mood = 'happy') {
+            const t = CHARACTER_THEMES[charId] || CHARACTER_THEMES.shushu;
+
+            // 헤어스타일(뒷머리/만두머리/트윈테일)
+            let hairBack = '';
+            if (t.style === 'heartBuns') {
+                hairBack = `
+                    <circle cx="24" cy="28" r="15" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <circle cx="76" cy="28" r="15" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <!-- 작은 하트 머리핀 -->
+                    <path d="M24 22 C24 19, 19 19, 19 23 C19 26, 24 29, 24 29 C24 29, 29 26, 29 23 C29 19, 24 19, 24 22 Z" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.2"/>
+                    <path d="M76 22 C76 19, 71 19, 71 23 C71 26, 76 29, 76 29 C76 29, 81 26, 81 23 C81 19, 76 19, 76 22 Z" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.2"/>
+                `;
+            } else if (t.style === 'twinTails') {
+                hairBack = `
+                    <ellipse cx="18" cy="54" rx="11" ry="18" transform="rotate(14 18 54)" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <ellipse cx="82" cy="54" rx="11" ry="18" transform="rotate(-14 82 54)" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <circle cx="24" cy="36" r="5" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                    <circle cx="76" cy="36" r="5" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                `;
+            } else if (t.style === 'starBob') {
+                hairBack = `
+                    <ellipse cx="50" cy="52" rx="34" ry="30" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <polygon points="73,20 75,26 81,26 76,30 78,36 73,32 68,36 70,30 65,26 71,26" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.2"/>
+                `;
+            } else if (t.style === 'ribbonBun') {
+                hairBack = `
+                    <circle cx="50" cy="18" r="13" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <ellipse cx="38" cy="24" rx="8" ry="5" transform="rotate(-18 38 24)" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                    <ellipse cx="62" cy="24" rx="8" ry="5" transform="rotate(18 62 24)" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                    <circle cx="50" cy="25" r="4" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                `;
+            } else {
+                hairBack = `
+                    <ellipse cx="50" cy="52" rx="33" ry="29" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.5"/>
+                    <path d="M50 22 Q43 10 37 16 Q44 23 50 22 Z" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                    <path d="M50 22 Q57 10 63 16 Q56 23 50 22 Z" fill="${t.acc}" stroke="${t.hairDark}" stroke-width="1.5"/>
+                `;
+            }
+
+            // 표정 (눈 & 입 & 기분 이펙트)
+            let mouth = `<path d="M44 65 Q47 69 50 65 Q53 69 56 65" fill="none" stroke="#B5486A" stroke-width="2.3" stroke-linecap="round"/>`;
+            let extraEffect = '';
+            let eyebrows = '';
+
+            if (mood === 'worried') {
+                mouth = `<ellipse cx="50" cy="67" rx="3.2" ry="2.5" fill="#FF85A1" stroke="#B5486A" stroke-width="1.6"/>`;
+                extraEffect = `<path d="M77 45 Q81 52 77 55 Q73 52 77 45 Z" fill="#74C0FC" stroke="#339AF0" stroke-width="1.2"/>`;
+                eyebrows = `
+                    <path d="M31 44 Q36 42 40 44" fill="none" stroke="${t.hairDark}" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M60 44 Q64 42 69 44" fill="none" stroke="${t.hairDark}" stroke-width="2" stroke-linecap="round"/>
+                `;
+            } else if (mood === 'angry') {
+                mouth = `<path d="M45 68 Q50 64 55 68" fill="none" stroke="#B5486A" stroke-width="2.3" stroke-linecap="round"/>`;
+                eyebrows = `
+                    <path d="M31 43 L41 47" stroke="${t.hairDark}" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M69 43 L59 47" stroke="${t.hairDark}" stroke-width="2.4" stroke-linecap="round"/>
+                `;
+                extraEffect = `<path d="M76 34 L80 38 M80 34 L76 38" stroke="#FF4D79" stroke-width="2.5" stroke-linecap="round"/>`;
+            }
+
+            // 슈슈핑(마스코트) 전용 머리 위 작은 하트 안테나 & 요리사 리본
+            const mascotCrown = charId === 'shushu'
+                ? `<path d="M50 11 C50 7, 43 7, 43 12 C43 16, 50 20, 50 20 C50 20, 57 16, 57 12 C57 7, 50 7, 50 11 Z" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="1.8"/>`
+                : '';
+
+            return `
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                    ${hairBack}
+                    <!-- 작은 원피스 몸통 -->
+                    <path d="M32 82 Q50 72 68 82 L72 96 Q50 100 28 96 Z" fill="${t.dress}" stroke="${t.hairDark}" stroke-width="2.2"/>
+                    <path d="M50 84 C50 81, 45 81, 45 84 C45 87, 50 90, 50 90 C50 90, 55 87, 55 84 C55 81, 50 81, 50 84 Z" fill="#FF5C97"/>
+                    <!-- 동글동글 얼굴 -->
+                    <ellipse cx="50" cy="54" rx="28" ry="25" fill="#FFF2EB" stroke="#D97A96" stroke-width="2.5"/>
+                    <!-- 앞머리 -->
+                    <path d="M22 50 C22 28, 78 28, 78 50 C71 42, 63 39, 57 44 C53 38, 47 38, 43 44 C37 39, 29 42, 22 50 Z" fill="${t.hair}" stroke="${t.hairDark}" stroke-width="2.2" stroke-linejoin="round"/>
+                    ${mascotCrown}
+                    ${eyebrows}
+                    <!-- 왼쪽 반짝이는 큰 눈 -->
+                    <ellipse cx="37" cy="54" rx="6.2" ry="7.4" fill="#3B1D2E"/>
+                    <ellipse cx="37" cy="57" rx="4.2" ry="3.2" fill="${t.eye}"/>
+                    <circle cx="34.8" cy="51.2" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="39.3" cy="56.5" r="1.2" fill="#FFFFFF"/>
+                    <!-- 오른쪽 반짝이는 큰 눈 -->
+                    <ellipse cx="63" cy="54" rx="6.2" ry="7.4" fill="#3B1D2E"/>
+                    <ellipse cx="63" cy="57" rx="4.2" ry="3.2" fill="${t.eye}"/>
+                    <circle cx="60.8" cy="51.2" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="65.3" cy="56.5" r="1.2" fill="#FFFFFF"/>
+                    <!-- 발그레 볼터치 -->
+                    <ellipse cx="28" cy="61" rx="4.8" ry="2.8" fill="#FF94B8" opacity="0.65"/>
+                    <ellipse cx="72" cy="61" rx="4.8" ry="2.8" fill="#FF94B8" opacity="0.65"/>
+                    ${mouth}
+                    ${extraEffect}
+                </svg>
+            `;
+        }
+
+        const TOOL_LABELS = {
+            water: '🫖 물 주전자',
+            noodle: '🍜 면 사리',
+            soup: '🌶️ 라면 스프',
+            egg: '🥚 계란',
+            greenonion: '🥬 파 송송',
+            cheese: '🧀 치즈',
+            trash: '🫧 냄비 비우기'
+        };
+
+        const STOVE_KEYS = ['Q', 'W', 'E', 'R'];
+        const CUSTOMER_KEYS = ['A', 'S', 'D'];
+
+        // ==========================================
+        // 2-B. 2D 라면가게 인테리어 & 확장 데이터
+        // ==========================================
+        const ROOM_LEVELS = [
+            { level: 1, name: '아담한 분식집', height: 240, maxItems: 10, visitors: 2, scale: 1.0, expandCost: 0 },
+            { level: 2, name: '아기자기 핑크 카페', height: 295, maxItems: 18, visitors: 4, scale: 0.92, expandCost: 5000 },
+            { level: 3, name: '슈슈핑 랜드마크 라면궁전', height: 345, maxItems: 28, visitors: 6, scale: 0.85, expandCost: 12000 }
+        ];
+
+        // 실제 크기(w, h)와 레이어(rug/floor)를 가진 파스텔 SVG 가구 카탈로그
+        const FURNITURE_CATALOG = [
+            { id: 'rug_heart', name: '딸기 하트 러그', cost: 1200, charm: 10, w: 92, h: 56, layer: 'rug', bg: 'bg-pink-50 border-pink-200', desc: '다른 가구 아래에 깔아 아늑함을 더하는 러그' },
+            { id: 'table_pink', name: '핑크 라면 2인 테이블', cost: 1500, charm: 14, w: 84, h: 68, layer: 'floor', bg: 'bg-pink-100 border-pink-300', desc: '김이 모락모락 나는 라면이 놓인 2인 테이블 세트' },
+            { id: 'plant', name: '몽글 딸기 화분', cost: 1000, charm: 8, w: 48, h: 64, layer: 'floor', bg: 'bg-emerald-50 border-emerald-300', desc: '하트 꽃이 핀 싱그러운 카페 인테리어 화분' },
+            { id: 'ribbon_lamp', name: '리본 플로어 스탠드', cost: 2200, charm: 16, w: 46, h: 78, layer: 'floor', bg: 'bg-rose-100 border-rose-300', desc: '은은한 핑크빛을 비추는 리본 스탠드 조명' },
+            { id: 'sofa_heart', name: '하트 폭신 2인 소파', cost: 2800, charm: 22, w: 94, h: 66, layer: 'floor', bg: 'bg-fuchsia-100 border-fuchsia-300', desc: '쿠션까지 놓인 말랑말랑 핑크 2인용 소파' },
+            { id: 'teddy', name: '왕곰돌이 포토존', cost: 3200, charm: 26, w: 66, h: 76, layer: 'floor', bg: 'bg-amber-100 border-amber-300', desc: '리본을 맨 대형 곰돌이 인형 포토존' },
+            { id: 'showcase', name: '딸기 디저트 쇼케이스', cost: 3600, charm: 30, w: 86, h: 74, layer: 'floor', bg: 'bg-sky-50 border-sky-300', desc: '케이크와 마카롱이 진열된 유리 쇼케이스' },
+            { id: 'piano', name: '미니 핑크 피아노', cost: 4800, charm: 42, w: 88, h: 76, layer: 'floor', bg: 'bg-purple-100 border-purple-300', desc: '아름다운 선율이 흐르는 파스텔 업라이트 피아노' },
+            { id: 'fountain', name: '딸기 초코 분수대', cost: 5500, charm: 50, w: 84, h: 86, layer: 'floor', bg: 'bg-pink-200 border-pink-400', desc: '가게 중앙을 빛내는 시그니처 2단 딸기 분수대' }
+        ];
+
+        /**
+         * 실제 2D 미니룸용 파스텔 가구 SVG 일러스트 생성기
+         */
+        function getFurnitureSVG(itemId) {
+            switch (itemId) {
+                case 'rug_heart':
+                    return `
+                        <svg viewBox="0 0 120 74" class="w-full h-full overflow-visible">
+                            <ellipse cx="60" cy="40" rx="55" ry="28" fill="#FFD6E7" stroke="#FF85B3" stroke-width="3" stroke-dasharray="6 4"/>
+                            <ellipse cx="60" cy="40" rx="44" ry="21" fill="#FFF0F6"/>
+                            <path d="M60 33 C60 27, 49 27, 49 35 C49 42, 60 49, 60 49 C60 49, 71 42, 71 35 C71 27, 60 27, 60 33 Z" fill="#FF85B3" opacity="0.85"/>
+                            <circle cx="30" cy="40" r="3" fill="#FFB3CE"/><circle cx="90" cy="40" r="3" fill="#FFB3CE"/>
+                        </svg>`;
+                case 'table_pink':
+                    return `
+                        <svg viewBox="0 0 110 90" class="w-full h-full overflow-visible">
+                            <!-- 바닥 그림자 -->
+                            <ellipse cx="55" cy="80" rx="46" ry="9" fill="rgba(190,75,115,0.18)"/>
+                            <!-- 왼쪽 의자 -->
+                            <rect x="8" y="42" width="18" height="22" rx="6" fill="#FFB3CE" stroke="#E64980" stroke-width="2.2"/>
+                            <rect x="11" y="62" width="4" height="14" rx="2" fill="#E64980"/>
+                            <rect x="20" y="62" width="4" height="14" rx="2" fill="#E64980"/>
+                            <ellipse cx="18" cy="58" rx="11" ry="5" fill="#FFF0F6" stroke="#E64980" stroke-width="2"/>
+                            <!-- 오른쪽 의자 -->
+                            <rect x="84" y="42" width="18" height="22" rx="6" fill="#FFB3CE" stroke="#E64980" stroke-width="2.2"/>
+                            <rect x="86" y="62" width="4" height="14" rx="2" fill="#E64980"/>
+                            <rect x="95" y="62" width="4" height="14" rx="2" fill="#E64980"/>
+                            <ellipse cx="92" cy="58" rx="11" ry="5" fill="#FFF0F6" stroke="#E64980" stroke-width="2"/>
+                            <!-- 테이블 다리 -->
+                            <rect x="36" y="54" width="6" height="24" rx="3" fill="#F783AC" stroke="#C2255C" stroke-width="2"/>
+                            <rect x="68" y="54" width="6" height="24" rx="3" fill="#F783AC" stroke="#C2255C" stroke-width="2"/>
+                            <!-- 테이블 상판 & 레이스 식탁보 -->
+                            <rect x="24" y="38" width="62" height="20" rx="10" fill="#FFF5F8" stroke="#E64980" stroke-width="2.4"/>
+                            <path d="M27 52 Q36 60 45 52 Q55 60 65 52 Q74 60 83 52" fill="#FFD6E7" stroke="#E64980" stroke-width="1.8"/>
+                            <!-- 테이블 위 미니 라면 그릇 -->
+                            <path d="M44 37 Q55 48 66 37 Z" fill="#FFD166" stroke="#D97706" stroke-width="2"/>
+                            <ellipse cx="55" cy="37" rx="11" ry="4" fill="#FF6B6B" stroke="#D97706" stroke-width="1.8"/>
+                            <path d="M49 36 Q55 32 61 36" fill="none" stroke="#FFE066" stroke-width="2"/>
+                            <path d="M51 28 Q53 23 51 19 M58 27 Q60 22 58 18" fill="none" stroke="#FF85B3" stroke-width="2" stroke-linecap="round"/>
+                        </svg>`;
+                case 'plant':
+                    return `
+                        <svg viewBox="0 0 70 92" class="w-full h-full overflow-visible">
+                            <ellipse cx="35" cy="83" rx="22" ry="6" fill="rgba(190,75,115,0.18)"/>
+                            <!-- 화분 본체 -->
+                            <path d="M20 58 L50 58 L45 81 L25 81 Z" fill="#FFF0F6" stroke="#E64980" stroke-width="2.4" stroke-linejoin="round"/>
+                            <rect x="17" y="52" width="36" height="8" rx="4" fill="#FF9EBB" stroke="#E64980" stroke-width="2.2"/>
+                            <path d="M35 67 C35 64, 31 64, 31 67 C31 70, 35 73, 35 73 C35 73, 39 70, 39 67 C39 64, 35 64, 35 67 Z" fill="#FF5C97"/>
+                            <!-- 잎사귀 -->
+                            <ellipse cx="22" cy="40" rx="13" ry="8" transform="rotate(-32 22 40)" fill="#69DB7C" stroke="#2F9E44" stroke-width="2.2"/>
+                            <ellipse cx="48" cy="40" rx="13" ry="8" transform="rotate(32 48 40)" fill="#69DB7C" stroke="#2F9E44" stroke-width="2.2"/>
+                            <ellipse cx="35" cy="30" rx="11" ry="16" fill="#8CE99A" stroke="#2F9E44" stroke-width="2.2"/>
+                            <!-- 핑크 꽃 -->
+                            <circle cx="35" cy="20" r="6" fill="#FF85B3" stroke="#E64980" stroke-width="1.8"/>
+                            <circle cx="35" cy="20" r="2.5" fill="#FFE066"/>
+                            <circle cx="23" cy="34" r="4.5" fill="#FFB3CE" stroke="#E64980" stroke-width="1.5"/>
+                        </svg>`;
+                case 'ribbon_lamp':
+                    return `
+                        <svg viewBox="0 0 68 110" class="w-full h-full overflow-visible">
+                            <ellipse cx="34" cy="100" rx="20" ry="6" fill="rgba(190,75,115,0.2)"/>
+                            <!-- 빛 번짐 -->
+                            <circle cx="34" cy="32" r="26" fill="#FFF3BF" opacity="0.45"/>
+                            <!-- 받침대 & 기둥 -->
+                            <ellipse cx="34" cy="96" rx="16" ry="6" fill="#FFB3CE" stroke="#E64980" stroke-width="2.2"/>
+                            <rect x="31" y="44" width="6" height="52" rx="3" fill="#FFF0F6" stroke="#E64980" stroke-width="2"/>
+                            <!-- 갓(램프 쉐이드) -->
+                            <path d="M18 18 L50 18 L58 46 L10 46 Z" fill="#FF9EBB" stroke="#E64980" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M13 46 Q20 52 27 46 Q34 52 41 46 Q48 52 55 46" fill="#FFF5F8" stroke="#E64980" stroke-width="1.8"/>
+                            <!-- 중앙 리본 -->
+                            <ellipse cx="27" cy="32" rx="7" ry="4.5" transform="rotate(-15 27 32)" fill="#FFE066" stroke="#D97706" stroke-width="1.6"/>
+                            <ellipse cx="41" cy="32" rx="7" ry="4.5" transform="rotate(15 41 32)" fill="#FFE066" stroke="#D97706" stroke-width="1.6"/>
+                            <circle cx="34" cy="32" r="3.5" fill="#FF5C97" stroke="#FFFFFF" stroke-width="1.2"/>
+                        </svg>`;
+                case 'sofa_heart':
+                    return `
+                        <svg viewBox="0 0 124 88" class="w-full h-full overflow-visible">
+                            <ellipse cx="62" cy="78" rx="54" ry="9" fill="rgba(190,75,115,0.2)"/>
+                            <!-- 다리 -->
+                            <rect x="20" y="66" width="7" height="12" rx="3" fill="#D97706"/>
+                            <rect x="97" y="66" width="7" height="12" rx="3" fill="#D97706"/>
+                            <!-- 하트형 등받이 -->
+                            <path d="M62 28 C52 10, 18 14, 18 38 L18 62 L106 62 L106 38 C106 14, 72 10, 62 28 Z" fill="#FF85B3" stroke="#C2255C" stroke-width="2.6" stroke-linejoin="round"/>
+                            <!-- 방석 -->
+                            <rect x="18" y="48" width="88" height="20" rx="10" fill="#FFD6E7" stroke="#C2255C" stroke-width="2.4"/>
+                            <!-- 양쪽 팔걸이 -->
+                            <rect x="10" y="38" width="16" height="30" rx="8" fill="#FF9EBB" stroke="#C2255C" stroke-width="2.4"/>
+                            <rect x="98" y="38" width="16" height="30" rx="8" fill="#FF9EBB" stroke="#C2255C" stroke-width="2.4"/>
+                            <!-- 귀여운 노란 쿠션 -->
+                            <rect x="34" y="34" width="20" height="17" rx="6" transform="rotate(-8 44 42)" fill="#FFF3BF" stroke="#F59F00" stroke-width="2"/>
+                            <circle cx="44" cy="42" r="2.5" fill="#FF85B3"/>
+                        </svg>`;
+                case 'teddy':
+                    return `
+                        <svg viewBox="0 0 90 104" class="w-full h-full overflow-visible">
+                            <ellipse cx="45" cy="94" rx="32" ry="8" fill="rgba(190,75,115,0.2)"/>
+                            <!-- 귀 -->
+                            <circle cx="24" cy="24" r="11" fill="#F3C583" stroke="#B45309" stroke-width="2.4"/>
+                            <circle cx="24" cy="24" r="5.5" fill="#FFB3CE"/>
+                            <circle cx="66" cy="24" r="11" fill="#F3C583" stroke="#B45309" stroke-width="2.4"/>
+                            <circle cx="66" cy="24" r="5.5" fill="#FFB3CE"/>
+                            <!-- 몸통 -->
+                            <ellipse cx="45" cy="70" rx="25" ry="23" fill="#F3C583" stroke="#B45309" stroke-width="2.4"/>
+                            <ellipse cx="45" cy="72" rx="15" ry="14" fill="#FFF3BF"/>
+                            <!-- 팔/다리 -->
+                            <ellipse cx="22" cy="64" rx="9" ry="12" transform="rotate(20 22 64)" fill="#F3C583" stroke="#B45309" stroke-width="2.2"/>
+                            <ellipse cx="68" cy="64" rx="9" ry="12" transform="rotate(-20 68 64)" fill="#F3C583" stroke="#B45309" stroke-width="2.2"/>
+                            <ellipse cx="28" cy="88" rx="11" ry="8" fill="#F3C583" stroke="#B45309" stroke-width="2.2"/>
+                            <ellipse cx="28" cy="88" rx="5.5" ry="4" fill="#FFB3CE"/>
+                            <ellipse cx="62" cy="88" rx="11" ry="8" fill="#F3C583" stroke="#B45309" stroke-width="2.2"/>
+                            <ellipse cx="62" cy="88" rx="5.5" ry="4" fill="#FFB3CE"/>
+                            <!-- 얼굴 -->
+                            <circle cx="45" cy="38" r="22" fill="#F3C583" stroke="#B45309" stroke-width="2.4"/>
+                            <ellipse cx="45" cy="44" rx="10" ry="7.5" fill="#FFF3BF"/>
+                            <ellipse cx="45" cy="41.5" rx="3.8" ry="2.6" fill="#78350F"/>
+                            <circle cx="35" cy="35" r="3" fill="#451A03"/><circle cx="34" cy="34" r="1" fill="#FFF"/>
+                            <circle cx="55" cy="35" r="3" fill="#451A03"/><circle cx="54" cy="34" r="1" fill="#FFF"/>
+                            <ellipse cx="29" cy="42" rx="4" ry="2.2" fill="#FF85B3" opacity="0.6"/>
+                            <ellipse cx="61" cy="42" rx="4" ry="2.2" fill="#FF85B3" opacity="0.6"/>
+                            <!-- 핑크 나비넥타이 -->
+                            <ellipse cx="38" cy="57" rx="7" ry="4.5" fill="#FF5C97" stroke="#C2255C" stroke-width="1.6"/>
+                            <ellipse cx="52" cy="57" rx="7" ry="4.5" fill="#FF5C97" stroke="#C2255C" stroke-width="1.6"/>
+                            <circle cx="45" cy="57" r="3.5" fill="#FFE066" stroke="#C2255C" stroke-width="1.5"/>
+                        </svg>`;
+                case 'showcase':
+                    return `
+                        <svg viewBox="0 0 116 98" class="w-full h-full overflow-visible">
+                            <ellipse cx="58" cy="89" rx="50" ry="8" fill="rgba(190,75,115,0.2)"/>
+                            <!-- 하단 캐비닛 -->
+                            <rect x="12" y="54" width="92" height="34" rx="8" fill="#FFB3CE" stroke="#E64980" stroke-width="2.5"/>
+                            <rect x="20" y="61" width="76" height="20" rx="5" fill="#FFF0F6" stroke="#FF85B3" stroke-width="1.8"/>
+                            <!-- 유리 진열대 -->
+                            <path d="M18 20 L98 20 L104 54 L12 54 Z" fill="#E0F2FE" fill-opacity="0.78" stroke="#38BDF8" stroke-width="2.4" stroke-linejoin="round"/>
+                            <line x1="16" y1="38" x2="100" y2="38" stroke="#7DD3FC" stroke-width="2"/>
+                            <!-- 진열된 딸기 케이크 & 마카롱 -->
+                            <rect x="26" y="26" width="18" height="11" rx="3" fill="#FFF5F8" stroke="#E64980" stroke-width="1.6"/>
+                            <circle cx="35" cy="25" r="3.5" fill="#FF4D79"/>
+                            <rect x="52" y="26" width="18" height="11" rx="3" fill="#FFF3BF" stroke="#D97706" stroke-width="1.6"/>
+                            <circle cx="61" cy="25" r="3.5" fill="#FF4D79"/>
+                            <ellipse cx="83" cy="33" rx="7" ry="4" fill="#D0BFFF" stroke="#7950F2" stroke-width="1.5"/>
+                            <!-- 아랫칸 디저트 -->
+                            <ellipse cx="36" cy="48" rx="9" ry="4.5" fill="#FF9EBB" stroke="#E64980" stroke-width="1.5"/>
+                            <ellipse cx="60" cy="48" rx="9" ry="4.5" fill="#FFE066" stroke="#D97706" stroke-width="1.5"/>
+                            <ellipse cx="82" cy="48" rx="9" ry="4.5" fill="#8CE99A" stroke="#2F9E44" stroke-width="1.5"/>
+                            <!-- 유리 광택 -->
+                            <line x1="25" y1="24" x2="21" y2="48" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                        </svg>`;
+                case 'piano':
+                    return `
+                        <svg viewBox="0 0 116 100" class="w-full h-full overflow-visible">
+                            <ellipse cx="58" cy="91" rx="48" ry="8" fill="rgba(190,75,115,0.2)"/>
+                            <!-- 피아노 본체 -->
+                            <rect x="14" y="16" width="88" height="72" rx="10" fill="#E5DBFF" stroke="#7950F2" stroke-width="2.6"/>
+                            <rect x="14" y="16" width="88" height="16" rx="6" fill="#D0BFFF" stroke="#7950F2" stroke-width="2.2"/>
+                            <!-- 악보대 & 악보 -->
+                            <rect x="42" y="22" width="32" height="22" rx="3" fill="#FFFFFF" stroke="#9775FA" stroke-width="1.8"/>
+                            <line x1="58" y1="22" x2="58" y2="44" stroke="#D0BFFF" stroke-width="1.5"/>
+                            <text x="46" y="37" font-size="11" fill="#FF5C97">♪ ♫</text>
+                            <!-- 건반 영역 -->
+                            <rect x="10" y="48" width="96" height="16" rx="4" fill="#FFFFFF" stroke="#7950F2" stroke-width="2.2"/>
+                            <line x1="24" y1="48" x2="24" y2="64" stroke="#E5DBFF" stroke-width="1.5"/>
+                            <line x1="38" y1="48" x2="38" y2="64" stroke="#E5DBFF" stroke-width="1.5"/>
+                            <line x1="52" y1="48" x2="52" y2="64" stroke="#E5DBFF" stroke-width="1.5"/>
+                            <line x1="66" y1="48" x2="66" y2="64" stroke="#E5DBFF" stroke-width="1.5"/>
+                            <line x1="80" y1="48" x2="80" y2="64" stroke="#E5DBFF" stroke-width="1.5"/>
+                            <line x1="94" y1="48" x2="94" y2="64" stroke="#E5DBFF" stroke-width="1.5"/>
+                            <!-- 검은 건반 -->
+                            <rect x="20" y="48" width="7" height="10" rx="1.5" fill="#5F3DC4"/>
+                            <rect x="34" y="48" width="7" height="10" rx="1.5" fill="#5F3DC4"/>
+                            <rect x="62" y="48" width="7" height="10" rx="1.5" fill="#5F3DC4"/>
+                            <rect x="76" y="48" width="7" height="10" rx="1.5" fill="#5F3DC4"/>
+                            <rect x="90" y="48" width="7" height="10" rx="1.5" fill="#5F3DC4"/>
+                            <!-- 핑크 페달 -->
+                            <rect x="48" y="80" width="6" height="8" rx="2" fill="#FFE066" stroke="#D97706" stroke-width="1.2"/>
+                            <rect x="62" y="80" width="6" height="8" rx="2" fill="#FFE066" stroke="#D97706" stroke-width="1.2"/>
+                        </svg>`;
+                case 'fountain':
+                    return `
+                        <svg viewBox="0 0 110 112" class="w-full h-full overflow-visible">
+                            <ellipse cx="55" cy="101" rx="46" ry="9" fill="rgba(190,75,115,0.22)"/>
+                            <!-- 하단 큰 수조 -->
+                            <path d="M14 74 Q55 96 96 74 L90 96 Q55 106 20 96 Z" fill="#FFF0F6" stroke="#E64980" stroke-width="2.5"/>
+                            <ellipse cx="55" cy="74" rx="41" ry="12" fill="#FF85B3" stroke="#E64980" stroke-width="2.4"/>
+                            <!-- 중앙 기둥 -->
+                            <rect x="48" y="34" width="14" height="42" rx="5" fill="#FFD6E7" stroke="#E64980" stroke-width="2"/>
+                            <!-- 2단 수조 -->
+                            <ellipse cx="55" cy="48" rx="26" ry="8" fill="#FF9EBB" stroke="#E64980" stroke-width="2.2"/>
+                            <!-- 흐르는 딸기 크림 물줄기 -->
+                            <path d="M35 48 Q26 60 28 73 M75 48 Q84 60 82 73" fill="none" stroke="#FF5C97" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M55 24 Q40 28 38 45 M55 24 Q70 28 72 45" fill="none" stroke="#FFB3CE" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 꼭대기 황금 하트 -->
+                            <path d="M55 14 C55 8, 45 8, 45 15 C45 21, 55 27, 55 27 C55 27, 65 21, 65 15 C65 8, 55 8, 55 14 Z" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="2"/>
+                            <circle cx="24" cy="60" r="2.5" fill="#FFE066"/><circle cx="86" cy="58" r="2.5" fill="#FFE066"/>
+                        </svg>`;
+                default:
+                    return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#FFB3CE"/></svg>`;
+            }
+        }
+
+        const WALL_THEMES = [
+            { id: 'room-wall-pink', name: '딸기우유 스트라이프', cost: 0, charm: 0, preview: 'bg-pink-200' },
+            { id: 'room-wall-lavender', name: '라벤더 체크 벽지', cost: 2000, charm: 15, preview: 'bg-purple-200' },
+            { id: 'room-wall-mint', name: '민트 크림 벽지', cost: 2500, charm: 20, preview: 'bg-emerald-200' },
+            { id: 'room-wall-star', name: '별빛 밤하늘 벽지', cost: 4000, charm: 35, preview: 'bg-violet-600' }
+        ];
+
+        const FLOOR_THEMES = [
+            { id: 'room-floor-wood', name: '크림 우드 바닥', cost: 0, charm: 0, preview: 'bg-amber-100' },
+            { id: 'room-floor-checker', name: '핑크 체커보드 바닥', cost: 2000, charm: 15, preview: 'bg-pink-200' },
+            { id: 'room-floor-peach', name: '복숭아 파스텔 바닥', cost: 2500, charm: 20, preview: 'bg-orange-200' },
+            { id: 'room-floor-marble', name: '마법 오로라 대리석', cost: 4000, charm: 35, preview: 'bg-indigo-100' }
+        ];
+
+        let furnitureUidSeq = 10;
+        let interiorState = {
+            roomLevel: 1,
+            wall: 'room-wall-pink',
+            floor: 'room-floor-wood',
+            ownedWalls: ['room-wall-pink'],
+            ownedFloors: ['room-floor-wood'],
+            inventory: { plant: 1, rug_heart: 1 }, // 기본 보유 보관함 아이템
+            // 자유 좌표 배치 목록 (x, y는 스테이지 내 % 좌표)
+            placed: [
+                { uid: 1, itemId: 'rug_heart', x: 50, y: 66, flip: false },
+                { uid: 2, itemId: 'table_pink', x: 28, y: 60, flip: false },
+                { uid: 3, itemId: 'table_pink', x: 74, y: 60, flip: true },
+                { uid: 4, itemId: 'plant', x: 11, y: 34, flip: false }
+            ],
+            activeTab: 'furniture',
+            placingItemId: null, // 현재 배치 모드인 가구 ID
+            selectedUid: null,   // 현재 선택된 배치 가구 UID
+            snapToGrid: false,
+            openedFromShop: false
+        };
+
+        // 드래그 상태 관리
+        let dragState = {
+            active: false,
+            uid: null,
+            startX: 0,
+            startY: 0,
+            moved: false
+        };
+
+        // 가게를 구경하는 미니 요정 손님들
+        let roomVisitors = [];
+        let visitorTimer = null;
+
+        // ==========================================
+        // 3. 마법 상점 업그레이드 & 게임 핵심 상태
+        // ==========================================
+        const UPGRADES = [
+            {
+                id: 'stove4',
+                name: '🔥 4번 핑크 화구 증설',
+                desc: '동시에 끓일 수 있는 냄비가 4개로 늘어나요!',
+                baseCost: 4000,
+                stepCost: 0,
+                maxLevel: 1
+            },
+            {
+                id: 'cheese',
+                name: '🧀 고소 치즈 토핑 해금',
+                desc: '치즈 라면 & 슈슈핑 황제라면 레시피가 오픈돼요!',
+                baseCost: 3500,
+                stepCost: 0,
+                maxLevel: 1
+            },
+            {
+                id: 'burner',
+                name: '⚡ 하트 터보 화력',
+                desc: '라면이 끓는 속도가 레벨당 22% 빨라져요!',
+                baseCost: 2500,
+                stepCost: 2000,
+                maxLevel: 3
+            },
+            {
+                id: 'soupGold',
+                name: '✨ 황금 비법 스프',
+                desc: '모든 라면 판매 가격이 그릇당 +₩500 올라가요!',
+                baseCost: 3000,
+                stepCost: 2500,
+                maxLevel: 3
+            },
+            {
+                id: 'patience',
+                name: '🎀 러블리 카페 쿠션',
+                desc: '요정 손님들의 기다리는 인내심이 +5초 늘어나요!',
+                baseCost: 2500,
+                stepCost: 2000,
+                maxLevel: 3
+            }
+        ];
+
+        let state = {
+            day: 1,
+            money: 0,
+            timeLeft: DAY_DURATION,
+            isPlaying: false,
+            isPaused: false,
+            selectedTool: 'water',
+            combo: 0,
+            dayEarned: 0,
+            dayServed: 0,
+            stoves: [],
+            customers: [null, null, null],
+            upgrades: {
+                stove4: 0,
+                cheese: 0,
+                burner: 0,
+                soupGold: 0,
+                patience: 0
+            },
+            spawnCooldown: 1.0
+        };
+
+        let lastFrameTime = 0;
+        let animFrameId = null;
+
+        function getUpgradeLevel(id) {
+            return state.upgrades[id] || 0;
+        }
+
+        function showToast(msg, colorClass = 'bg-pink-500 text-white') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `${colorClass} font-jua text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-lg border-2 border-white/80 transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 1800);
+        }
+
+        function selectTool(tool) {
+            if (tool === 'cheese' && getUpgradeLevel('cheese') === 0) {
+                playSFX('error');
+                showToast('🔒 마법 상점에서 [고소 치즈 토핑]을 먼저 해금해주세요!', 'bg-amber-500 text-white');
+                return;
+            }
+            state.selectedTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.toggle('tool-selected', btn.dataset.tool === tool);
+            });
+            const indicator = document.getElementById('selected-tool-indicator');
+            if (indicator) {
+                indicator.textContent = `선택됨: ${TOOL_LABELS[tool] || tool}`;
+            }
+        }
+
+        function updateCheeseToolUI() {
+            const btn = document.getElementById('tool-cheese');
+            const label = document.getElementById('cheese-label');
+            if (!btn || !label) return;
+            if (getUpgradeLevel('cheese') > 0) {
+                btn.classList.remove('opacity-55');
+                label.textContent = '치즈톡';
+            } else {
+                btn.classList.add('opacity-55');
+                label.textContent = '🔒 치즈';
+            }
+        }
+
+        // ==========================================
+        // 4. 게임 진행 & 루프 제어
+        // ==========================================
+        function createEmptyStove(id, unlocked) {
+            return {
+                id,
+                unlocked,
+                hasWater: false,
+                hasNoodle: false,
+                hasSoup: false,
+                toppings: [],
+                progress: 0,
+                burnt: false,
+                readySoundPlayed: false
+            };
+        }
+
+        function resetStoves() {
+            const stove4Unlocked = getUpgradeLevel('stove4') > 0;
+            state.stoves = [
+                createEmptyStove(0, true),
+                createEmptyStove(1, true),
+                createEmptyStove(2, true),
+                createEmptyStove(3, stove4Unlocked)
+            ];
+        }
+
+        async function startGame() {
+            await initAudio();
+            document.getElementById('modal-start').classList.add('hidden');
+            state.day = 1;
+            state.money = 0;
+            state.combo = 0;
+            startDay();
+        }
+
+        function startDay() {
+            state.timeLeft = DAY_DURATION;
+            state.dayEarned = 0;
+            state.dayServed = 0;
+            state.combo = 0;
+            state.customers = [null, null, null];
+            state.spawnCooldown = 0.8;
+            state.isPlaying = true;
+            state.isPaused = false;
+
+            resetStoves();
+            updateCheeseToolUI();
+            updateHUD();
+            renderCustomers();
+            renderStoves();
+
+            lastFrameTime = 0;
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            animFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function endDay() {
+            state.isPlaying = false;
+            state.isPaused = false;
+            if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+                animFrameId = null;
+            }
+
+            document.getElementById('shop-day-title').textContent = `DAY ${state.day} 영업 종료!`;
+            document.getElementById('stat-served').textContent = `${state.dayServed}그릇`;
+            document.getElementById('stat-earned').textContent = `₩${state.dayEarned.toLocaleString()}`;
+            document.getElementById('stat-total-money').textContent = `₩${state.money.toLocaleString()}`;
+
+            renderShopItems();
+            document.getElementById('modal-shop').classList.remove('hidden');
+        }
+
+        function startNextDay() {
+            document.getElementById('modal-shop').classList.add('hidden');
+            state.day += 1;
+            startDay();
+        }
+
+        function openHelpModal() {
+            if (state.isPlaying) state.isPaused = true;
+            document.getElementById('modal-help').classList.remove('hidden');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('modal-help').classList.add('hidden');
+            if (state.isPlaying) {
+                state.isPaused = false;
+                lastFrameTime = 0;
+            }
+        }
+
+        function updateHUD() {
+            const targetGoal = 4000 + state.day * 1500;
+            document.getElementById('day-badge').textContent = `DAY ${state.day} · 목표 매출 ₩${targetGoal.toLocaleString()}`;
+            document.getElementById('hud-money').textContent = `₩${state.money.toLocaleString()}`;
+            document.getElementById('hud-served').textContent = `오늘 판매: ${state.dayServed}그릇`;
+
+            const sec = Math.max(0, Math.ceil(state.timeLeft));
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            document.getElementById('hud-time').textContent = `${mm}:${ss}`;
+
+            const comboBox = document.getElementById('hud-combo-box');
+            if (state.combo >= 2) {
+                comboBox.classList.remove('hidden');
+                document.getElementById('hud-combo').textContent = `🔥 ${state.combo} COMBO!`;
+            } else {
+                comboBox.classList.add('hidden');
+            }
+        }
+
+        function gameLoop(timestamp) {
+            if (!state.isPlaying) return;
+            if (state.isPaused) {
+                animFrameId = requestAnimationFrame(gameLoop);
+                return;
+            }
+
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.1, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            // 1) 영업 시간 감소
+            state.timeLeft -= dt;
+            if (state.timeLeft <= 0) {
+                state.timeLeft = 0;
+                updateHUD();
+                endDay();
+                return;
+            }
+
+            // 2) 냄비 끓이기 진행
+            const speedMult = 1 + getUpgradeLevel('burner') * 0.22;
+            let stovesNeedFullRender = false;
+            let stovesNeedProgressUpdate = false;
+            state.stoves.forEach(stove => {
+                if (stove.unlocked && stove.hasWater && stove.hasNoodle && stove.hasSoup && !stove.burnt) {
+                    const prevProgress = stove.progress;
+                    stove.progress += 9.5 * speedMult * dt;
+                    if (prevProgress < 70 && stove.progress >= 70) {
+                        stovesNeedFullRender = true;
+                        if (!stove.readySoundPlayed) {
+                            stove.readySoundPlayed = true;
+                            playSFX('ready');
+                        }
+                    }
+                    if (stove.progress > 105) {
+                        stove.progress = 105;
+                        stove.burnt = true;
+                        stovesNeedFullRender = true;
+                        playSFX('burn');
+                        showToast('🔥 앗! 라면이 타버렸어요! 🫧비우기로 닦아주세요.', 'bg-rose-600 text-white');
+                    }
+                    stovesNeedProgressUpdate = true;
+                }
+            });
+
+            // 3) 손님 입장 & 인내심 감소
+            state.spawnCooldown -= dt;
+            const emptySlots = state.customers
+                .map((c, idx) => (c === null ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            if (state.spawnCooldown <= 0 && emptySlots.length > 0) {
+                const slotIdx = emptySlots[Math.floor(Math.random() * emptySlots.length)];
+                spawnCustomer(slotIdx);
+                state.spawnCooldown = Math.max(3.2, 6.5 - state.day * 0.45);
+            }
+
+            let customersNeedFullRender = false;
+            let customersNeedBarUpdate = false;
+            state.customers.forEach((cust, idx) => {
+                if (!cust) return;
+                cust.patienceLeft -= dt;
+                customersNeedBarUpdate = true;
+                if (cust.patienceLeft <= 0) {
+                    state.customers[idx] = null;
+                    state.combo = 0;
+                    customersNeedFullRender = true;
+                    playSFX('error');
+                    showToast(`😢 ${cust.info.name}이(가) 기다리다 돌아갔어요...`, 'bg-rose-500 text-white');
+                }
+            });
+
+            updateHUD();
+            if (stovesNeedFullRender) renderStoves();
+            else if (stovesNeedProgressUpdate) updateStovesUI();
+
+            if (customersNeedFullRender) renderCustomers();
+            else if (customersNeedBarUpdate) updateCustomersUI();
+
+            animFrameId = requestAnimationFrame(gameLoop);
+        }
+// ... existing code ... -->
+        // ==========================================
+        // 6. 손님 & 화구 UI 렌더링
+        // ==========================================
+        function spawnCustomer(slotIdx) {
+            const availableRecipes = RECIPES.filter(r => r.unlocked);
+            const recipe = availableRecipes[Math.floor(Math.random() * availableRecipes.length)];
+            const info = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
+            const maxPatience = info.patience + getUpgradeLevel('patience') * 5;
+
+            state.customers[slotIdx] = {
+                info,
+                recipe,
+                maxPatience,
+                patienceLeft: maxPatience,
+                justSpawned: true,
+                currentMood: 'happy'
+            };
+            renderCustomers();
+        }
+
+        function renderCustomers() {
+            const grid = document.getElementById('customers-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let idx = 0; idx < 3; idx++) {
+                const cust = state.customers[idx];
+                const slot = document.createElement('div');
+                slot.id = `cust-card-${idx}`;
+                slot.className = 'relative h-full';
+
+                if (!cust) {
+                    slot.innerHTML = `
+                        <div class="h-full min-h-[145px] bg-white/55 border-2 border-dashed border-pink-200 rounded-3xl flex flex-col items-center justify-center text-pink-300 p-2">
+                            <span class="keycap-badge absolute top-2 left-2 opacity-60">${CUSTOMER_KEYS[idx]}</span>
+                            <span class="text-2xl mb-1">🪑</span>
+                            <span class="font-jua text-xs">손님 대기 중...</span>
+                        </div>
+                    `;
+                } else {
+                    const ratio = Math.max(0, cust.patienceLeft / cust.maxPatience);
+                    const mood = ratio > 0.5 ? 'happy' : ratio > 0.25 ? 'worried' : 'angry';
+                    cust.currentMood = mood;
+                    const barColor = ratio > 0.5 ? 'bg-emerald-400' : ratio > 0.25 ? 'bg-amber-400' : 'bg-rose-500';
+                    const enterClass = cust.justSpawned ? 'customer-enter' : '';
+                    cust.justSpawned = false;
+
+                    const toppingBadges = cust.recipe.toppings.length === 0
+                        ? '<span class="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold">기본맛</span>'
+                        : cust.recipe.toppings.map(t => {
+                            const map = { egg: '🥚계란', greenonion: '🥬파', cheese: '🧀치즈' };
+                            return `<span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full font-bold">${map[t]}</span>`;
+                        }).join('');
+
+                    slot.innerHTML = `
+                        <div onclick="handleCustomerClick(${idx})" class="${enterClass} cursor-pointer h-full min-h-[145px] bg-white hover:bg-pink-50/90 border-2 border-pink-300 rounded-3xl p-2 sm:p-2.5 flex flex-col justify-between shadow-sm transition relative">
+                            <span class="keycap-badge absolute top-2 left-2 z-10">${CUSTOMER_KEYS[idx]}</span>
+                            <!-- 주문 말풍선 -->
+                            <div class="bg-pink-50 border border-pink-200 rounded-2xl px-2 py-1 text-center ml-5">
+                                <div class="font-jua text-xs sm:text-sm text-rose-700 truncate">${cust.recipe.icon} ${cust.recipe.name}</div>
+                                <div class="flex flex-wrap justify-center gap-1 mt-0.5">${toppingBadges}</div>
+                            </div>
+                            <!-- 요정 캐릭터 -->
+                            <div id="cust-avatar-${idx}" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto my-0.5 cute-bob">
+                                ${getCuteCharacterSVG(cust.info.charId, mood)}
+                            </div>
+                            <!-- 이름 및 인내심 게이지 -->
+                            <div>
+                                <div class="text-[10px] font-bold text-center text-rose-500 mb-0.5">${cust.info.name}</div>
+                                <div class="w-full h-2 bg-pink-100 rounded-full overflow-hidden border border-pink-200">
+                                    <div id="cust-patience-bar-${idx}" class="${barColor} h-full transition-all duration-150" style="width: ${Math.round(ratio * 100)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                grid.appendChild(slot);
+            }
+        }
+
+        // 매 프레임 DOM을 파괴하지 않고 인내심 게이지와 표정만 부드럽게 갱신
+        function updateCustomersUI() {
+            state.customers.forEach((cust, idx) => {
+                if (!cust) return;
+                const ratio = Math.max(0, cust.patienceLeft / cust.maxPatience);
+                const mood = ratio > 0.5 ? 'happy' : ratio > 0.25 ? 'worried' : 'angry';
+                const barColor = ratio > 0.5 ? 'bg-emerald-400' : ratio > 0.25 ? 'bg-amber-400' : 'bg-rose-500';
+
+                const barEl = document.getElementById(`cust-patience-bar-${idx}`);
+                if (barEl) {
+                    barEl.style.width = `${Math.round(ratio * 100)}%`;
+                    barEl.className = `${barColor} h-full transition-all duration-150`;
+                }
+
+                if (cust.currentMood !== mood) {
+                    cust.currentMood = mood;
+                    const avatarEl = document.getElementById(`cust-avatar-${idx}`);
+                    if (avatarEl) {
+                        avatarEl.innerHTML = getCuteCharacterSVG(cust.info.charId, mood);
+                    }
+                }
+            });
+        }
+
+        function renderStoves() {
+            const grid = document.getElementById('stoves-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            state.stoves.forEach((stove, idx) => {
+                const card = document.createElement('div');
+                card.id = `stove-card-${idx}`;
+
+                if (!stove.unlocked) {
+                    card.innerHTML = `
+                        <div class="h-36 sm:h-40 bg-pink-200/45 border-2 border-dashed border-pink-300 rounded-3xl flex flex-col items-center justify-center text-pink-400 p-3 relative">
+                            <span class="keycap-badge absolute top-2 left-2 opacity-50">${STOVE_KEYS[idx]}</span>
+                            <span class="text-2xl mb-1">🔒</span>
+                            <span class="font-jua text-xs sm:text-sm text-center">상점에서 4번 화구<br>증설 가능!</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                    return;
+                }
+
+                const isBoiling = stove.hasWater && stove.hasNoodle && stove.hasSoup && !stove.burnt;
+                const isReady = isBoiling && stove.progress >= 70 && stove.progress <= 105;
+                const progressPct = Math.min(100, Math.round(stove.progress));
+
+                let barColor = 'bg-sky-400';
+                let statusText = '재료를 넣어줘, 츄!';
+                if (stove.burnt) {
+                    barColor = 'bg-stone-700';
+                    statusText = '🔥 타버림! (비우기)';
+                } else if (isReady) {
+                    barColor = 'bg-emerald-400';
+                    statusText = '✨ 완성! 눌러서 서빙';
+                } else if (isBoiling) {
+                    barColor = 'bg-amber-400';
+                    statusText = `보글보글 끓는 중 ${progressPct}%`;
+                } else if (stove.hasWater) {
+                    statusText = '면과 스프를 넣어줘!';
+                }
+
+                // 냄비 내부 비주얼
+                let potContent = '';
+                if (stove.burnt) {
+                    potContent = `<div class="text-2xl">💀💨</div>`;
+                } else if (stove.hasWater) {
+                    const brothColor = stove.hasSoup ? 'bg-rose-500/85' : 'bg-sky-300/75';
+                    const noodleVisual = stove.hasNoodle ? '<span class="text-lg sm:text-xl">🍜</span>' : '';
+                    const topIcons = stove.toppings.map(t => ({ egg: '🥚', greenonion: '🥬', cheese: '🧀' }[t])).join('');
+                    potContent = `
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ${brothColor} flex flex-col items-center justify-center shadow-inner border-2 border-white/50">
+                            <div class="leading-none">${noodleVisual}</div>
+                            <div class="text-xs leading-none mt-0.5">${topIcons}</div>
+                        </div>
+                    `;
+                }
+
+                // 김 이펙트
+                const steamHTML = isBoiling ? `
+                    <div class="pointer-events-none absolute -top-2 inset-x-0 flex justify-center gap-2 text-xs">
+                        <span class="steam-particle">🩷</span>
+                        <span class="steam-particle steam-delay-1">✨</span>
+                        <span class="steam-particle steam-delay-2">☁️</span>
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div onclick="handleStoveClick(${idx})" class="cursor-pointer h-36 sm:h-40 bg-white/95 hover:bg-pink-50 border-2 ${isReady ? 'border-emerald-400 ring-4 ring-emerald-200/70' : stove.burnt ? 'border-stone-400' : 'border-pink-300'} rounded-3xl p-2.5 flex flex-col justify-between items-center shadow-sm transition relative">
+                        <span class="keycap-badge absolute top-2 left-2 z-10">${STOVE_KEYS[idx]}</span>
+                        <span id="stove-status-${idx}" class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isReady ? 'bg-emerald-100 text-emerald-700 animate-pulse' : 'bg-pink-100 text-pink-600'} ml-4">
+                            ${statusText}
+                        </span>
+
+                        <!-- 냄비 & 가스불 -->
+                        <div class="relative flex items-center justify-center my-0.5">
+                            ${steamHTML}
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full ${stove.burnt ? 'pot-burnt' : 'pot-metal'} ${isBoiling ? 'boiling-pot' : ''} flex items-center justify-center relative">
+                                ${potContent}
+                            </div>
+                            ${isBoiling ? '<div class="flame-active absolute -bottom-2 text-sm">🔥🔥🔥</div>' : ''}
+                        </div>
+
+                        <!-- 조리 진행 게이지 -->
+                        <div class="w-full h-2.5 bg-pink-100 rounded-full overflow-hidden border border-pink-200 relative">
+                            <div class="absolute top-0 bottom-0 left-[70%] right-0 bg-emerald-200/70"></div>
+                            <div id="stove-progress-bar-${idx}" class="${barColor} h-full transition-all duration-100 relative z-10" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 끓는 중 게이지와 퍼센트 텍스트만 부드럽게 갱신
+        function updateStovesUI() {
+            state.stoves.forEach((stove, idx) => {
+                if (!stove.unlocked || stove.burnt) return;
+                const isBoiling = stove.hasWater && stove.hasNoodle && stove.hasSoup;
+                if (!isBoiling) return;
+
+                const progressPct = Math.min(100, Math.round(stove.progress));
+                const barEl = document.getElementById(`stove-progress-bar-${idx}`);
+                if (barEl) barEl.style.width = `${progressPct}%`;
+
+                if (stove.progress < 70) {
+                    const statusEl = document.getElementById(`stove-status-${idx}`);
+                    if (statusEl) statusEl.textContent = `보글보글 끓는 중 ${progressPct}%`;
+                }
+            });
+        }
+
+        function buyUpgrade(id) {
+            const upg = UPGRADES.find(u => u.id === id);
+            if (!upg) return;
+            const lv = getUpgradeLevel(id);
+            if (lv >= upg.maxLevel) return;
+
+            const cost = upg.baseCost + lv * upg.stepCost;
+            if (state.money < cost) {
+                playSFX('error');
+                showToast('💸 하트머니가 부족해요!', 'bg-rose-500 text-white');
+                return;
+            }
+
+            state.money -= cost;
+            state.upgrades[id] = lv + 1;
+
+            if (id === 'cheese') {
+                RECIPES.forEach(r => {
+                    if (r.id === 'cheese' || r.id === 'king') r.unlocked = true;
+                });
+                updateCheeseToolUI();
+            }
+
+            playSFX('buy');
+            showToast(`🎉 [${upg.name}] 업그레이드 완료!`, 'bg-emerald-500 text-white');
+            document.getElementById('stat-total-money').textContent = `₩${state.money.toLocaleString()}`;
+            updateHUD();
+            renderShopItems();
+        }
+
+        // ==========================================
+        // 6. 손님 & 화구 UI 렌더링
+        // ==========================================
+        function spawnCustomer(slotIdx) {
+            const availableRecipes = RECIPES.filter(r => r.unlocked);
+            const recipe = availableRecipes[Math.floor(Math.random() * availableRecipes.length)];
+            const info = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
+            const maxPatience = info.patience + getUpgradeLevel('patience') * 5;
+
+            state.customers[slotIdx] = {
+                info,
+                recipe,
+                maxPatience,
+                patienceLeft: maxPatience
+            };
+            renderCustomers();
+        }
+
+        function renderCustomers() {
+            const grid = document.getElementById('customers-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let idx = 0; idx < 3; idx++) {
+                const cust = state.customers[idx];
+                const slot = document.createElement('div');
+                slot.id = `cust-card-${idx}`;
+                slot.className = 'relative h-full';
+
+                if (!cust) {
+                    slot.innerHTML = `
+                        <div class="h-full min-h-[145px] bg-white/55 border-2 border-dashed border-pink-200 rounded-3xl flex flex-col items-center justify-center text-pink-300 p-2">
+                            <span class="keycap-badge absolute top-2 left-2 opacity-60">${CUSTOMER_KEYS[idx]}</span>
+                            <span class="text-2xl mb-1">🪑</span>
+                            <span class="font-jua text-xs">손님 대기 중...</span>
+                        </div>
+                    `;
+                } else {
+                    const ratio = Math.max(0, cust.patienceLeft / cust.maxPatience);
+                    const mood = ratio > 0.5 ? 'happy' : ratio > 0.25 ? 'worried' : 'angry';
+                    const barColor = ratio > 0.5 ? 'bg-emerald-400' : ratio > 0.25 ? 'bg-amber-400' : 'bg-rose-500';
+                    const toppingBadges = cust.recipe.toppings.length === 0
+                        ? '<span class="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold">기본맛</span>'
+                        : cust.recipe.toppings.map(t => {
+                            const map = { egg: '🥚계란', greenonion: '🥬파', cheese: '🧀치즈' };
+                            return `<span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded-full font-bold">${map[t]}</span>`;
+                        }).join('');
+
+                    slot.innerHTML = `
+                        <div onclick="handleCustomerClick(${idx})" class="customer-enter cursor-pointer h-full min-h-[145px] bg-white hover:bg-pink-50/90 border-2 border-pink-300 rounded-3xl p-2 sm:p-2.5 flex flex-col justify-between shadow-sm transition relative">
+                            <span class="keycap-badge absolute top-2 left-2 z-10">${CUSTOMER_KEYS[idx]}</span>
+                            <!-- 주문 말풍선 -->
+                            <div class="bg-pink-50 border border-pink-200 rounded-2xl px-2 py-1 text-center ml-5">
+                                <div class="font-jua text-xs sm:text-sm text-rose-700 truncate">${cust.recipe.icon} ${cust.recipe.name}</div>
+                                <div class="flex flex-wrap justify-center gap-1 mt-0.5">${toppingBadges}</div>
+                            </div>
+                            <!-- 요정 캐릭터 -->
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto my-0.5 cute-bob">
+                                ${getCuteCharacterSVG(cust.info.charId, mood)}
+                            </div>
+                            <!-- 이름 및 인내심 게이지 -->
+                            <div>
+                                <div class="text-[10px] font-bold text-center text-rose-500 mb-0.5">${cust.info.name}</div>
+                                <div class="w-full h-2 bg-pink-100 rounded-full overflow-hidden border border-pink-200">
+                                    <div class="${barColor} h-full transition-all duration-150" style="width: ${Math.round(ratio * 100)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                grid.appendChild(slot);
+            }
+        }
+
+        function renderStoves() {
+            const grid = document.getElementById('stoves-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            state.stoves.forEach((stove, idx) => {
+                const card = document.createElement('div');
+                card.id = `stove-card-${idx}`;
+
+                if (!stove.unlocked) {
+                    card.innerHTML = `
+                        <div class="h-36 sm:h-40 bg-pink-200/45 border-2 border-dashed border-pink-300 rounded-3xl flex flex-col items-center justify-center text-pink-400 p-3 relative">
+                            <span class="keycap-badge absolute top-2 left-2 opacity-50">${STOVE_KEYS[idx]}</span>
+                            <span class="text-2xl mb-1">🔒</span>
+                            <span class="font-jua text-xs sm:text-sm text-center">상점에서 4번 화구<br>증설 가능!</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                    return;
+                }
+
+                const isBoiling = stove.hasWater && stove.hasNoodle && stove.hasSoup && !stove.burnt;
+                const isReady = isBoiling && stove.progress >= 70 && stove.progress <= 105;
+                const progressPct = Math.min(100, Math.round(stove.progress));
+
+                let barColor = 'bg-sky-400';
+                let statusText = '재료를 넣어줘, 츄!';
+                if (stove.burnt) {
+                    barColor = 'bg-stone-700';
+                    statusText = '🔥 타버림! (비우기)';
+                } else if (isReady) {
+                    barColor = 'bg-emerald-400';
+                    statusText = '✨ 완성! 눌러서 서빙';
+                } else if (isBoiling) {
+                    barColor = 'bg-amber-400';
+                    statusText = `보글보글 끓는 중 ${progressPct}%`;
+                } else if (stove.hasWater) {
+                    statusText = '면과 스프를 넣어줘!';
+                }
+
+                // 냄비 내부 비주얼
+                let potContent = '';
+                if (stove.burnt) {
+                    potContent = `<div class="text-2xl">💀💨</div>`;
+                } else if (stove.hasWater) {
+                    const brothColor = stove.hasSoup ? 'bg-rose-500/85' : 'bg-sky-300/75';
+                    const noodleVisual = stove.hasNoodle ? '<span class="text-lg sm:text-xl">🍜</span>' : '';
+                    const topIcons = stove.toppings.map(t => ({ egg: '🥚', greenonion: '🥬', cheese: '🧀' }[t])).join('');
+                    potContent = `
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ${brothColor} flex flex-col items-center justify-center shadow-inner border-2 border-white/50">
+                            <div class="leading-none">${noodleVisual}</div>
+                            <div class="text-xs leading-none mt-0.5">${topIcons}</div>
+                        </div>
+                    `;
+                }
+
+                // 김 이펙트
+                const steamHTML = isBoiling ? `
+                    <div class="pointer-events-none absolute -top-2 inset-x-0 flex justify-center gap-2 text-xs">
+                        <span class="steam-particle">🩷</span>
+                        <span class="steam-particle steam-delay-1">✨</span>
+                        <span class="steam-particle steam-delay-2">☁️</span>
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div onclick="handleStoveClick(${idx})" class="cursor-pointer h-36 sm:h-40 bg-white/95 hover:bg-pink-50 border-2 ${isReady ? 'border-emerald-400 ring-4 ring-emerald-200/70' : stove.burnt ? 'border-stone-400' : 'border-pink-300'} rounded-3xl p-2.5 flex flex-col justify-between items-center shadow-sm transition relative">
+                        <span class="keycap-badge absolute top-2 left-2 z-10">${STOVE_KEYS[idx]}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isReady ? 'bg-emerald-100 text-emerald-700 animate-pulse' : 'bg-pink-100 text-pink-600'} ml-4">
+                            ${statusText}
+                        </span>
+
+                        <!-- 냄비 & 가스불 -->
+                        <div class="relative flex items-center justify-center my-0.5">
+                            ${steamHTML}
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full ${stove.burnt ? 'pot-burnt' : 'pot-metal'} ${isBoiling ? 'boiling-pot' : ''} flex items-center justify-center relative">
+                                ${potContent}
+                            </div>
+                            ${isBoiling ? '<div class="flame-active absolute -bottom-2 text-sm">🔥🔥🔥</div>' : ''}
+                        </div>
+
+                        <!-- 조리 진행 게이지 -->
+                        <div class="w-full h-2.5 bg-pink-100 rounded-full overflow-hidden border border-pink-200 relative">
+                            <div class="absolute top-0 bottom-0 left-[70%] right-0 bg-emerald-200/70"></div>
+                            <div class="${barColor} h-full transition-all duration-100 relative z-10" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 7. 냄비 클릭 조리 & 레시피 매칭
+        // ==========================================
+        function handleStoveClick(idx) {
+            if (!state.isPlaying || state.isPaused) return;
+            const stove = state.stoves[idx];
+            if (!stove || !stove.unlocked) return;
+
+            const tool = state.selectedTool;
+
+            // 비우기 도구
+            if (tool === 'trash') {
+                state.stoves[idx] = createEmptyStove(idx, true);
+                playSFX('trash');
+                renderStoves();
+                return;
+            }
+
+            // 탄 냄비 처리
+            if (stove.burnt) {
+                playSFX('error');
+                showToast('🔥 냄비가 타버렸어요! 🫧비우기(7)를 선택해 닦아주세요.', 'bg-rose-600 text-white');
+                return;
+            }
+
+            // 완성된 라면인 경우 우선 서빙 시도 (단, 미추가 토핑을 넣는 경우 제외)
+            if (stove.hasWater && stove.hasNoodle && stove.hasSoup && stove.progress >= 70 && stove.progress <= 105) {
+                if (tryAutoServe(idx)) return;
+            }
+
+            // 재료 투입 로직
+            if (tool === 'water') {
+                if (stove.hasWater) {
+                    showToast('💧 이미 물이 부어져 있어요!', 'bg-sky-500 text-white');
+                    return;
+                }
+                stove.hasWater = true;
+                playSFX('water');
+            } else if (tool === 'noodle') {
+                if (!stove.hasWater) {
+                    playSFX('error');
+                    showToast('💧 먼저 🫖물(1)을 부어주세요, 츄!', 'bg-sky-600 text-white');
+                    return;
+                }
+                if (stove.hasNoodle) {
+                    showToast('🍜 면은 이미 들어갔어요!', 'bg-amber-500 text-white');
+                    return;
+                }
+                stove.hasNoodle = true;
+                playSFX('plop');
+            } else if (tool === 'soup') {
+                if (!stove.hasWater) {
+                    playSFX('error');
+                    showToast('💧 먼저 🫖물(1)을 부어주세요, 츄!', 'bg-sky-600 text-white');
+                    return;
+                }
+                if (stove.hasSoup) {
+                    showToast('🌶️ 스프는 이미 들어갔어요!', 'bg-rose-500 text-white');
+                    return;
+                }
+                stove.hasSoup = true;
+                playSFX('plop');
+            } else if (['egg', 'greenonion', 'cheese'].includes(tool)) {
+                if (!stove.hasWater) {
+                    playSFX('error');
+                    showToast('💧 먼저 🫖물(1)을 부어주세요, 츄!', 'bg-sky-600 text-white');
+                    return;
+                }
+                if (stove.toppings.includes(tool)) {
+                    showToast('✨ 이미 넣은 토핑이에요!', 'bg-pink-500 text-white');
+                    return;
+                }
+                stove.toppings.push(tool);
+                playSFX('plop');
+            }
+
+            renderStoves();
+        }
+
+        function isRecipeMatch(stove, recipe) {
+            if (!stove.hasWater || !stove.hasNoodle || !stove.hasSoup || stove.burnt) return false;
+            if (stove.toppings.length !== recipe.toppings.length) return false;
+            return recipe.toppings.every(t => stove.toppings.includes(t));
+        }
+
+        function tryAutoServe(stoveId) {
+            const stove = state.stoves[stoveId];
+            let targetIdx = -1;
+            let lowestPatience = Infinity;
+
+            state.customers.forEach((cust, idx) => {
+                if (cust && isRecipeMatch(stove, cust.recipe)) {
+                    const ratio = cust.patienceLeft / cust.maxPatience;
+                    if (ratio < lowestPatience) {
+                        lowestPatience = ratio;
+                        targetIdx = idx;
+                    }
+                }
+            });
+
+            if (targetIdx !== -1) {
+                serveCustomer(targetIdx, stoveId);
+                return true;
+            } else {
+                // 토핑을 아직 안 넣었을 수도 있으니 안내만 출력
+                if (['egg', 'greenonion', 'cheese'].includes(state.selectedTool) && !stove.toppings.includes(state.selectedTool)) {
+                    return false; // 토핑 추가 허용
+                }
+                playSFX('error');
+                showToast('🤔 이 레시피를 주문한 손님이 없어요! 토핑을 확인해보세요.', 'bg-amber-600 text-white');
+                return true;
+            }
+        }
+
+        // 손님 카드를 직접 클릭했을 때도 서빙 가능
+        function handleCustomerClick(custIdx) {
+            if (!state.isPlaying || state.isPaused) return;
+            const cust = state.customers[custIdx];
+            if (!cust) return;
+
+            // 완성된 냄비 중 일치하는 것 찾기
+            const readyStove = state.stoves.find(s =>
+                s.unlocked && !s.burnt && s.progress >= 70 && s.progress <= 105 && isRecipeMatch(s, cust.recipe)
+            );
+
+            if (readyStove) {
+                serveCustomer(custIdx, readyStove.id);
+            } else {
+                showToast(`🍜 ${cust.recipe.name}이(가) 아직 완성되지 않았어요!`, 'bg-orange-600 text-white');
+            }
+        }
+
+        // 실제 서빙 처리 & 보상 계산
+        function serveCustomer(custIdx, stoveId) {
+            const cust = state.customers[custIdx];
+            if (!cust) return;
+
+            state.combo += 1;
+            const soupBonus = getUpgradeLevel('soupGold') * 500;
+            const interiorBonus = getInteriorCharm() * 5; // 2D 가게 매력도 보너스
+            const speedRatio = cust.patienceLeft / cust.maxPatience;
+            const tip = speedRatio > 0.55 ? Math.round(cust.recipe.basePrice * 0.25) : 0;
+            const comboBonus = state.combo >= 3 ? state.combo * 150 : 0;
+            const totalPay = cust.recipe.basePrice + soupBonus + interiorBonus + tip + comboBonus;
+
+            state.money += totalPay;
+            state.dayEarned += totalPay;
+            state.dayServed += 1;
+
+            // 냄비 비우고 손님 퇴장
+            state.stoves[stoveId] = createEmptyStove(stoveId, true);
+            state.customers[custIdx] = null;
+
+            playSFX('serve');
+            spawnFloatingScore(custIdx, `+₩${totalPay.toLocaleString()}${tip > 0 ? ' (팁!)' : ''}`);
+            updateHUD();
+            renderStoves();
+            renderCustomers();
+        }
+
+        function spawnFloatingScore(custIdx, text) {
+            const grid = document.getElementById('customers-grid');
+            const slot = grid.children[custIdx];
+            if (!slot) return;
+            const el = document.createElement('div');
+            el.className = 'float-score absolute top-1/3 left-1/2 -translate-x-1/2 z-30 font-jua text-lg sm:text-xl text-pink-500 bg-white/95 px-3 py-0.5 rounded-full shadow-md border-2 border-pink-300 whitespace-nowrap';
+            el.textContent = `💖 ${text}`;
+            slot.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // ==========================================
+        // 8. 2D 라면가게 확장 & 인테리어 시스템 (자유 배치)
+        // ==========================================
+        function getInteriorCharm() {
+            let total = 0;
+            interiorState.placed.forEach(p => {
+                const item = FURNITURE_CATALOG.find(f => f.id === p.itemId);
+                if (item) total += item.charm;
+            });
+            const wall = WALL_THEMES.find(w => w.id === interiorState.wall);
+            const floor = FLOOR_THEMES.find(f => f.id === interiorState.floor);
+            if (wall) total += wall.charm;
+            if (floor) total += floor.charm;
+            total += (interiorState.roomLevel - 1) * 25; // 공간 확장 보너스 매력도
+            return total;
+        }
+
+        function openInteriorModal(fromShop = false) {
+            interiorState.openedFromShop = fromShop;
+            if (state.isPlaying) {
+                state.isPaused = true;
+            }
+            interiorState.placingItemId = null;
+            interiorState.selectedUid = null;
+            document.getElementById('modal-interior').classList.remove('hidden');
+            document.getElementById('room-owner-mascot').innerHTML = getCuteCharacterSVG('shushu', 'happy');
+            initRoomVisitors();
+            renderInteriorAll();
+        }
+
+        function closeInteriorModal() {
+            document.getElementById('modal-interior').classList.add('hidden');
+            interiorState.placingItemId = null;
+            interiorState.selectedUid = null;
+            stopRoomVisitors();
+            if (interiorState.openedFromShop) {
+                document.getElementById('stat-total-money').textContent = `₩${state.money.toLocaleString()}`;
+                renderShopItems();
+            } else if (state.isPlaying) {
+                state.isPaused = false;
+                lastFrameTime = 0;
+            }
+            updateHUD();
+        }
+
+        function initRoomVisitors() {
+            stopRoomVisitors();
+            const roomInfo = ROOM_LEVELS.find(r => r.level === interiorState.roomLevel);
+            const count = roomInfo.visitors;
+            const pool = ['heart', 'cream', 'soda', 'lavender', 'melon', 'berry'];
+            roomVisitors = Array.from({ length: count }, (_, idx) => ({
+                id: idx,
+                charId: pool[idx % pool.length],
+                x: 18 + Math.random() * 64,
+                y: 35 + Math.random() * 52
+            }));
+            visitorTimer = setInterval(() => {
+                roomVisitors.forEach(v => {
+                    v.x = Math.max(12, Math.min(88, v.x + (Math.random() - 0.5) * 32));
+                    v.y = Math.max(28, Math.min(90, v.y + (Math.random() - 0.5) * 26));
+                    const el = document.getElementById(`room-visitor-${v.id}`);
+                    if (el) {
+                        el.style.left = `${v.x}%`;
+                        el.style.top = `${v.y}%`;
+                        el.style.zIndex = Math.round(20 + v.y);
+                    }
+                });
+            }, 2600);
+        }
+
+        function stopRoomVisitors() {
+            if (visitorTimer) {
+                clearInterval(visitorTimer);
+                visitorTimer = null;
+            }
+        }
+
+        function toggleGridSnap() {
+            interiorState.snapToGrid = !interiorState.snapToGrid;
+            playSFX('plop');
+            renderInteriorStatus();
+        }
+
+        function switchInteriorTab(tab) {
+            interiorState.activeTab = tab;
+            ['furniture', 'inventory', 'theme'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'font-jua text-xs sm:text-sm py-1.5 rounded-xl bg-pink-400 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'font-jua text-xs sm:text-sm py-1.5 rounded-xl text-rose-500 hover:bg-white/70 transition';
+                }
+            });
+            renderInteriorTabContent();
+        }
+
+        function cancelPlacementMode() {
+            interiorState.placingItemId = null;
+            renderInteriorStatus();
+            renderInteriorRoom();
+        }
+
+        function startPlacementMode(itemId) {
+            const count = interiorState.inventory[itemId] || 0;
+            if (count <= 0) {
+                playSFX('error');
+                showToast('보관함에 해당 가구가 없어요!', 'bg-rose-500 text-white');
+                return;
+            }
+            interiorState.selectedUid = null;
+            interiorState.placingItemId = itemId;
+            playSFX('plop');
+            renderInteriorStatus();
+            renderInteriorRoom();
+            renderInteriorTabContent();
+        }
+
+        function buyFurniture(itemId) {
+            const item = FURNITURE_CATALOG.find(f => f.id === itemId);
+            if (!item) return;
+            if (state.money < item.cost) {
+                playSFX('error');
+                showToast('💸 하트머니가 부족해요! 라면을 더 팔아보자, 츄!', 'bg-rose-500 text-white');
+                return;
+            }
+            state.money -= item.cost;
+            interiorState.inventory[itemId] = (interiorState.inventory[itemId] || 0) + 1;
+            interiorState.selectedUid = null;
+            interiorState.placingItemId = itemId; // 구매 즉시 배치 모드로 전환
+            playSFX('buy');
+            showToast(`🛍️ ${item.name} 구매 완료! 바닥의 원하는 곳을 눌러 배치해요!`, 'bg-emerald-500 text-white');
+            updateHUD();
+            renderInteriorAll();
+        }
+
+        function clampAndSnapCoords(rawX, rawY) {
+            let x = Math.max(8, Math.min(92, rawX));
+            let y = Math.max(22, Math.min(95, rawY));
+            if (interiorState.snapToGrid) {
+                x = Math.round(x / 5) * 5;
+                y = Math.round(y / 8) * 8;
+                x = Math.max(10, Math.min(90, x));
+                y = Math.max(24, Math.min(92, y));
+            }
+            return { x, y };
+        }
+
+        // 스테이지 빈 공간 클릭 -> 배치 모드일 때 자유 위치에 배치 / 일반 모드일 때 선택 해제
+        function handleStageClick(e) {
+            if (dragState.moved) return;
+            const stage = document.getElementById('room-stage');
+            if (!stage) return;
+
+            if (!interiorState.placingItemId) {
+                if (e.target === stage && interiorState.selectedUid !== null) {
+                    deselectFurniture();
+                }
+                return;
+            }
+
+            const roomInfo = ROOM_LEVELS.find(r => r.level === interiorState.roomLevel);
+            if (interiorState.placed.length >= roomInfo.maxItems) {
+                playSFX('error');
+                showToast(`📐 현재 가게 공간에는 최대 ${roomInfo.maxItems}개까지 놓을 수 있어요! 공간을 확장해 보세요.`, 'bg-amber-500 text-white');
+                return;
+            }
+
+            const rect = stage.getBoundingClientRect();
+            const rawX = ((e.clientX - rect.left) / rect.width) * 100;
+            const rawY = ((e.clientY - rect.top) / rect.height) * 100;
+            const { x, y } = clampAndSnapCoords(rawX, rawY);
+
+            const itemId = interiorState.placingItemId;
+            if ((interiorState.inventory[itemId] || 0) <= 0) {
+                interiorState.placingItemId = null;
+                renderInteriorAll();
+                return;
+            }
+
+            const newUid = ++furnitureUidSeq;
+            interiorState.placed.push({ uid: newUid, itemId, x, y, flip: false, justPlaced: true });
+            interiorState.inventory[itemId] -= 1;
+            if (interiorState.inventory[itemId] <= 0) {
+                delete interiorState.inventory[itemId];
+                interiorState.placingItemId = null;
+                interiorState.selectedUid = newUid; // 배치 완료 후 바로 미세조정 가능하도록 선택
+            }
+
+            playSFX('plop');
+            renderInteriorAll();
+        }
+
+        // 가구 포인터 드래그 시작 (PC 마우스 & 모바일 터치 통합 지원)
+        function startFurnitureDrag(e, uid) {
+            if (interiorState.placingItemId) return; // 배치 모드 중에는 바닥 클릭 우선
+            e.stopPropagation();
+            e.preventDefault();
+
+            interiorState.selectedUid = uid;
+            dragState = {
+                active: true,
+                uid,
+                startX: e.clientX,
+                startY: e.clientY,
+                moved: false
+            };
+
+            renderSelectedBar();
+            document.querySelectorAll('.furniture-item').forEach(el => {
+                el.classList.toggle('is-selected', Number(el.dataset.uid) === uid);
+            });
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (!dragState.active) return;
+            const dx = Math.abs(e.clientX - dragState.startX);
+            const dy = Math.abs(e.clientY - dragState.startY);
+            if (dx > 3 || dy > 3) dragState.moved = true;
+
+            const stage = document.getElementById('room-stage');
+            const placedItem = interiorState.placed.find(p => p.uid === dragState.uid);
+            if (!stage || !placedItem) return;
+
+            const rect = stage.getBoundingClientRect();
+            const rawX = ((e.clientX - rect.left) / rect.width) * 100;
+            const rawY = ((e.clientY - rect.top) / rect.height) * 100;
+            const { x, y } = clampAndSnapCoords(rawX, rawY);
+
+            placedItem.x = x;
+            placedItem.y = y;
+
+            const el = document.getElementById(`placed-furniture-${placedItem.uid}`);
+            const catalogItem = FURNITURE_CATALOG.find(f => f.id === placedItem.itemId);
+            if (el) {
+                el.style.left = `${x}%`;
+                el.style.top = `${y}%`;
+                el.style.zIndex = catalogItem.layer === 'rug' ? Math.round(5 + y * 0.1) : Math.round(20 + y);
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (!dragState.active) return;
+            dragState.active = false;
+            setTimeout(() => { dragState.moved = false; }, 30);
+        });
+
+        function flipSelectedFurniture() {
+            const target = interiorState.placed.find(p => p.uid === interiorState.selectedUid);
+            if (!target) return;
+            target.flip = !target.flip;
+            playSFX('plop');
+            renderInteriorRoom();
+        }
+
+        function storeSelectedFurniture() {
+            const idx = interiorState.placed.findIndex(p => p.uid === interiorState.selectedUid);
+            if (idx === -1) return;
+            const [removed] = interiorState.placed.splice(idx, 1);
+            interiorState.inventory[removed.itemId] = (interiorState.inventory[removed.itemId] || 0) + 1;
+            interiorState.selectedUid = null;
+            const item = FURNITURE_CATALOG.find(f => f.id === removed.itemId);
+            playSFX('trash');
+            showToast(`🎒 ${item ? item.name : '가구'}을(를) 보관함으로 회수했어요!`, 'bg-pink-500 text-white');
+            renderInteriorAll();
+        }
+
+        function deselectFurniture() {
+            interiorState.selectedUid = null;
+            renderSelectedBar();
+            document.querySelectorAll('.furniture-item').forEach(el => el.classList.remove('is-selected'));
+        }
+
+        function expandRoom() {
+            const nextLevel = ROOM_LEVELS.find(r => r.level === interiorState.roomLevel + 1);
+            if (!nextLevel) return;
+
+            if (state.money < nextLevel.expandCost) {
+                playSFX('error');
+                showToast(`💸 확장에 ₩${nextLevel.expandCost.toLocaleString()}이 필요해요!`, 'bg-rose-500 text-white');
+                return;
+            }
+
+            state.money -= nextLevel.expandCost;
+            interiorState.roomLevel = nextLevel.level;
+            playSFX('buy');
+            showToast(`🎉 [${nextLevel.name}]으로 라면가게가 넓어졌어요!`, 'bg-emerald-500 text-white');
+            initRoomVisitors();
+            updateHUD();
+            renderInteriorAll();
+        }
+
+        function selectOrBuyTheme(type, themeId) {
+            const list = type === 'wall' ? WALL_THEMES : FLOOR_THEMES;
+            const owned = type === 'wall' ? interiorState.ownedWalls : interiorState.ownedFloors;
+            const theme = list.find(t => t.id === themeId);
+            if (!theme) return;
+
+            if (owned.includes(themeId)) {
+                if (type === 'wall') interiorState.wall = themeId;
+                else interiorState.floor = themeId;
+                playSFX('plop');
+                showToast(`🎨 ${theme.name} 적용 완료!`, 'bg-pink-500 text-white');
+                renderInteriorAll();
+                return;
+            }
+
+            if (state.money < theme.cost) {
+                playSFX('error');
+                showToast('💸 하트머니가 부족해요!', 'bg-rose-500 text-white');
+                return;
+            }
+
+            state.money -= theme.cost;
+            owned.push(themeId);
+            if (type === 'wall') interiorState.wall = themeId;
+            else interiorState.floor = themeId;
+            playSFX('buy');
+            showToast(`✨ ${theme.name} 구매 & 적용 완료!`, 'bg-emerald-500 text-white');
+            updateHUD();
+            renderInteriorAll();
+        }
+
+        function renderInteriorAll() {
+            const charm = getInteriorCharm();
+            const roomInfo = ROOM_LEVELS.find(r => r.level === interiorState.roomLevel);
+            const nextInfo = ROOM_LEVELS.find(r => r.level === interiorState.roomLevel + 1);
+
+            document.getElementById('interior-money').textContent = `₩${state.money.toLocaleString()}`;
+            document.getElementById('interior-charm').textContent = charm;
+            document.getElementById('interior-room-subtitle').textContent =
+                `Lv.${roomInfo.level} ${roomInfo.name} (가구 ${interiorState.placed.length}/${roomInfo.maxItems}) · 매력도 팁 +₩${(charm * 5).toLocaleString()}/그릇`;
+            document.getElementById('room-level-badge').textContent = `Lv.${roomInfo.level} / ${ROOM_LEVELS.length}`;
+
+            const expandBtn = document.getElementById('btn-expand-room');
+            const expandDesc = document.getElementById('room-expand-desc');
+            if (nextInfo) {
+                const canAfford = state.money >= nextInfo.expandCost;
+                expandDesc.textContent = `다음 확장: ${nextInfo.name} (최대 ${nextInfo.maxItems}개 배치 · 공간 확대 · 매력도 +25)`;
+                expandBtn.disabled = !canAfford;
+                expandBtn.textContent = `확장 ₩${nextInfo.expandCost.toLocaleString()}`;
+                expandBtn.className = `btn-bubble font-jua text-xs sm:text-sm px-4 py-2 rounded-xl ${canAfford ? 'bg-gradient-to-r from-pink-400 to-rose-500 text-white' : 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'}`;
+            } else {
+                expandDesc.textContent = '최대 크기로 확장 완료! 최고의 라면 궁전이에요 ✨';
+                expandBtn.disabled = true;
+                expandBtn.textContent = '최대 확장 ✨';
+                expandBtn.className = 'bg-pink-100 text-pink-500 font-jua text-xs sm:text-sm px-4 py-2 rounded-xl cursor-not-allowed';
+            }
+
+            renderInteriorStatus();
+            renderSelectedBar();
+            renderInteriorRoom();
+            renderInteriorTabContent();
+        }
+
+        function renderInteriorStatus() {
+            const statusEl = document.getElementById('interior-mode-status');
+            const cancelBtn = document.getElementById('btn-cancel-place');
+            const snapBtn = document.getElementById('btn-toggle-snap');
+            const gridGuide = document.getElementById('room-grid-guide');
+            const placingHint = document.getElementById('room-placing-hint');
+
+            snapBtn.textContent = interiorState.snapToGrid ? '🧲 스냅: ON' : '🧲 스냅: OFF';
+            snapBtn.className = interiorState.snapToGrid
+                ? 'bg-pink-400 text-white border border-pink-400 font-bold px-2.5 py-1 rounded-full transition text-[11px]'
+                : 'bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-200 font-bold px-2.5 py-1 rounded-full transition text-[11px]';
+
+            if (interiorState.placingItemId) {
+                const item = FURNITURE_CATALOG.find(f => f.id === interiorState.placingItemId);
+                statusEl.innerHTML = `<span class="text-emerald-600">✨ 배치 중: [${item.name}]</span> 바닥 원하는 곳을 클릭해요!`;
+                cancelBtn.classList.remove('hidden');
+                placingHint.classList.remove('hidden');
+                gridGuide.classList.remove('opacity-0');
+                gridGuide.classList.add('opacity-100');
+            } else {
+                statusEl.textContent = '👆 가구를 드래그해 자유롭게 옮기고, 클릭해서 반전·회수해요!';
+                cancelBtn.classList.add('hidden');
+                placingHint.classList.add('hidden');
+                gridGuide.classList.toggle('opacity-100', interiorState.snapToGrid);
+                gridGuide.classList.toggle('opacity-0', !interiorState.snapToGrid);
+            }
+        }
+
+        function renderSelectedBar() {
+            const bar = document.getElementById('selected-furniture-bar');
+            const nameEl = document.getElementById('selected-furniture-name');
+            const target = interiorState.placed.find(p => p.uid === interiorState.selectedUid);
+            if (!target) {
+                bar.classList.add('hidden');
+                return;
+            }
+            const item = FURNITURE_CATALOG.find(f => f.id === target.itemId);
+            nameEl.textContent = `🎀 선택된 가구: ${item ? item.name : ''} (드래그로 이동 가능)`;
+            bar.classList.remove('hidden');
+        }
+
+        function renderInteriorRoom() {
+            const roomInfo = ROOM_LEVELS.find(r => r.level === interiorState.roomLevel);
+            const wallEl = document.getElementById('room-wall');
+            const floorEl = document.getElementById('room-floor');
+            const stageEl = document.getElementById('room-stage');
+
+            wallEl.className = `${interiorState.wall} h-20 sm:h-24 relative border-b-4 border-pink-300/90 flex items-end justify-between px-4 pb-2 overflow-hidden transition-all shrink-0`;
+            floorEl.className = `${interiorState.floor} relative w-full transition-all duration-300 overflow-hidden ${interiorState.placingItemId ? 'cursor-crosshair' : ''}`;
+            floorEl.style.height = `${roomInfo.height}px`;
+
+            stageEl.onclick = handleStageClick;
+            stageEl.innerHTML = '';
+
+            // 1) 배치된 SVG 가구 렌더링 (러그는 바닥 레이어, 일반 가구는 Y좌표 기반 깊이 정렬)
+            interiorState.placed.forEach(p => {
+                const item = FURNITURE_CATALOG.find(f => f.id === p.itemId);
+                if (!item) return;
+
+                const el = document.createElement('div');
+                el.id = `placed-furniture-${p.uid}`;
+                el.dataset.uid = p.uid;
+                const isSelected = interiorState.selectedUid === p.uid;
+                el.className = `furniture-item ${isSelected ? 'is-selected' : ''} ${p.justPlaced ? 'furniture-pop' : ''}`;
+                p.justPlaced = false;
+
+                const scaledW = Math.round(item.w * roomInfo.scale);
+                const scaledH = Math.round(item.h * roomInfo.scale);
+                el.style.width = `${scaledW}px`;
+                el.style.height = `${scaledH}px`;
+                el.style.left = `${p.x}%`;
+                el.style.top = `${p.y}%`;
+                el.style.zIndex = item.layer === 'rug' ? Math.round(5 + p.y * 0.1) : Math.round(20 + p.y);
+                el.title = `${item.name} (드래그로 이동 / 클릭해 반전·회수)`;
+
+                el.innerHTML = `
+                    <div class="w-full h-full transition-transform duration-150" style="transform: scaleX(${p.flip ? -1 : 1});">
+                        ${getFurnitureSVG(item.id)}
+                    </div>
+                `;
+                el.addEventListener('pointerdown', (e) => startFurnitureDrag(e, p.uid));
+                stageEl.appendChild(el);
+            });
+
+            // 2) 가게 안을 구경하는 귀여운 미니 요정 손님들 렌더링
+            roomVisitors.forEach(v => {
+                const el = document.createElement('div');
+                el.id = `room-visitor-${v.id}`;
+                el.className = 'room-visitor w-9 h-9 sm:w-10 sm:h-10 drop-shadow-sm';
+                el.style.left = `${v.x}%`;
+                el.style.top = `${v.y}%`;
+                el.style.zIndex = Math.round(20 + v.y);
+                el.innerHTML = getCuteCharacterSVG(v.charId, 'happy');
+                stageEl.appendChild(el);
+            });
+        }
+
+        function renderInteriorTabContent() {
+            const container = document.getElementById('interior-tab-content');
+            container.innerHTML = '';
+
+            if (interiorState.activeTab === 'furniture') {
+                FURNITURE_CATALOG.forEach(item => {
+                    const canAfford = state.money >= item.cost;
+                    const ownedCount = interiorState.inventory[item.id] || 0;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-pink-50/60 p-2 rounded-2xl border border-pink-200';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 text-left min-w-0">
+                            <div class="w-12 h-12 rounded-xl ${item.bg} border p-1 flex items-center justify-center shrink-0">
+                                ${getFurnitureSVG(item.id)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-jua text-sm text-rose-800 truncate">${item.name} <span class="text-[11px] text-pink-500">💖+${item.charm}</span></div>
+                                <div class="text-[11px] text-rose-400 truncate">${item.desc}${ownedCount > 0 ? ` (보유 ${ownedCount})` : ''}</div>
+                            </div>
+                        </div>
+                        <button onclick="buyFurniture('${item.id}')" ${!canAfford ? 'disabled' : ''} class="btn-bubble shrink-0 px-3 py-1.5 rounded-xl font-jua text-xs ${canAfford ? 'bg-gradient-to-r from-pink-400 to-rose-400 text-white' : 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'}">
+                            ₩${item.cost.toLocaleString()}
+                        </button>
+                    `;
+                    container.appendChild(row);
+                });
+            } else if (interiorState.activeTab === 'inventory') {
+                const entries = Object.entries(interiorState.inventory).filter(([, cnt]) => cnt > 0);
+                if (entries.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-10 text-rose-400 text-xs sm:text-sm font-bold">
+                            <div class="text-3xl mb-2">🎒</div>
+                            보관함이 비어있어요!<br>가구 상점에서 예쁜 가구를 구매해 보아요, 츄!
+                        </div>
+                    `;
+                    return;
+                }
+                entries.forEach(([itemId, count]) => {
+                    const item = FURNITURE_CATALOG.find(f => f.id === itemId);
+                    if (!item) return;
+                    const isSelected = interiorState.placingItemId === itemId;
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between gap-2 p-2 rounded-2xl border-2 ${isSelected ? 'bg-emerald-50 border-emerald-400' : 'bg-pink-50/60 border-pink-200'}`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 text-left">
+                            <div class="w-12 h-12 rounded-xl ${item.bg} border p-1 flex items-center justify-center shrink-0">
+                                ${getFurnitureSVG(item.id)}
+                            </div>
+                            <div>
+                                <div class="font-jua text-sm text-rose-800">${item.name} <span class="text-xs text-pink-500">×${count}</span></div>
+                                <div class="text-[11px] text-rose-400">매력도 💖+${item.charm}</div>
+                            </div>
+                        </div>
+                        <button onclick="startPlacementMode('${item.id}')" class="btn-bubble shrink-0 px-3 py-1.5 rounded-xl font-jua text-xs ${isSelected ? 'bg-emerald-500 text-white' : 'bg-pink-400 text-white'}">
+                            ${isSelected ? '배치 중...' : '배치하기'}
+                        </button>
+                    `;
+                    container.appendChild(row);
+                });
+            } else if (interiorState.activeTab === 'theme') {
+                const wallTitle = document.createElement('div');
+                wallTitle.className = 'font-jua text-xs text-pink-500 px-1 pt-1';
+                wallTitle.textContent = '🎀 벽지 테마';
+                container.appendChild(wallTitle);
+
+                WALL_THEMES.forEach(w => {
+                    const owned = interiorState.ownedWalls.includes(w.id);
+                    const active = interiorState.wall === w.id;
+                    const canAfford = state.money >= w.cost;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-pink-50/60 p-2 rounded-2xl border border-pink-200';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 text-left">
+                            <span class="w-7 h-7 rounded-lg ${w.preview} border-2 border-white shadow-sm shrink-0"></span>
+                            <div>
+                                <div class="font-jua text-xs sm:text-sm text-rose-800">${w.name}</div>
+                                <div class="text-[10px] text-pink-500">${w.charm > 0 ? `매력도 💖+${w.charm}` : '기본 벽지'}</div>
+                            </div>
+                        </div>
+                        <button onclick="selectOrBuyTheme('wall', '${w.id}')" ${!owned && !canAfford ? 'disabled' : ''} class="btn-bubble shrink-0 px-3 py-1.5 rounded-xl font-jua text-xs ${active ? 'bg-emerald-400 text-white' : owned ? 'bg-pink-200 text-pink-700' : canAfford ? 'bg-pink-400 text-white' : 'bg-stone-200 text-stone-400 shadow-none'}">
+                            ${active ? '적용 중' : owned ? '적용하기' : `₩${w.cost.toLocaleString()}`}
+                        </button>
+                    `;
+                    container.appendChild(row);
+                });
+
+                const floorTitle = document.createElement('div');
+                floorTitle.className = 'font-jua text-xs text-pink-500 px-1 pt-2';
+                floorTitle.textContent = '✨ 바닥재 테마';
+                container.appendChild(floorTitle);
+
+                FLOOR_THEMES.forEach(f => {
+                    const owned = interiorState.ownedFloors.includes(f.id);
+                    const active = interiorState.floor === f.id;
+                    const canAfford = state.money >= f.cost;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-pink-50/60 p-2 rounded-2xl border border-pink-200';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 text-left">
+                            <span class="w-7 h-7 rounded-lg ${f.preview} border-2 border-white shadow-sm shrink-0"></span>
+                            <div>
+                                <div class="font-jua text-xs sm:text-sm text-rose-800">${f.name}</div>
+                                <div class="text-[10px] text-pink-500">${f.charm > 0 ? `매력도 💖+${f.charm}` : '기본 바닥'}</div>
+                            </div>
+                        </div>
+                        <button onclick="selectOrBuyTheme('floor', '${f.id}')" ${!owned && !canAfford ? 'disabled' : ''} class="btn-bubble shrink-0 px-3 py-1.5 rounded-xl font-jua text-xs ${active ? 'bg-emerald-400 text-white' : owned ? 'bg-pink-200 text-pink-700' : canAfford ? 'bg-pink-400 text-white' : 'bg-stone-200 text-stone-400 shadow-none'}">
+                            ${active ? '적용 중' : owned ? '적용하기' : `₩${f.cost.toLocaleString()}`}
+                        </button>
+                    `;
+                    container.appendChild(row);
+                });
+            }
+        }
+
+        // 키보드 입력 시각 피드백
+        function flashElement(elId) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.classList.remove('key-pressed');
+            void el.offsetWidth;
+            el.classList.add('key-pressed');
+        }
+
+        // 키보드 단축키 지원 (한글 입력 상태에서도 작동하도록 e.code 사용)
+        window.addEventListener('keydown', (e) => {
+            // 모달 열려있을 때 Enter / Space로 시작 또는 닫기
+            const startModal = document.getElementById('modal-start');
+            const shopModal = document.getElementById('modal-shop');
+            const helpModal = document.getElementById('modal-help');
+            const interiorModal = document.getElementById('modal-interior');
+
+            if (e.code === 'KeyM') {
+                toggleSound();
+                return;
+            }
+
+            if (e.code === 'KeyI' || (e.code === 'Escape' && !interiorModal.classList.contains('hidden'))) {
+                if (interiorModal.classList.contains('hidden')) {
+                    if (startModal.classList.contains('hidden') && helpModal.classList.contains('hidden')) {
+                        openInteriorModal(!shopModal.classList.contains('hidden'));
+                    }
+                } else {
+                    closeInteriorModal();
+                }
+                return;
+            }
+
+            if (!interiorModal.classList.contains('hidden')) return;
+
+            if (e.code === 'KeyH' || (e.code === 'Escape' && !helpModal.classList.contains('hidden'))) {
+                if (helpModal.classList.contains('hidden')) {
+                    if (state.isPlaying) openHelpModal();
+                } else {
+                    closeHelpModal();
+                }
+                return;
+            }
+
+            if (e.code === 'Enter' || e.code === 'Space') {
+                if (!startModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    startGame();
+                    return;
+                }
+                if (!shopModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    startNextDay();
+                    return;
+                }
+            }
+
+            if (!state.isPlaying || state.isPaused) return;
+
+            // 1) 재료 및 도구 선택 (1~6, 7/Backspace: 비우기)
+            const toolCodeMap = {
+                'Digit1': 'water',
+                'Digit2': 'noodle',
+                'Digit3': 'soup',
+                'Digit4': 'egg',
+                'Digit5': 'greenonion',
+                'Digit6': 'cheese',
+                'Digit7': 'trash',
+                'Backspace': 'trash'
+            };
+            if (toolCodeMap[e.code]) {
+                e.preventDefault();
+                selectTool(toolCodeMap[e.code]);
+                return;
+            }
+
+            // 2) 화구(냄비) 1~4번 조작 (Q, W, E, R)
+            const stoveCodeMap = {
+                'KeyQ': 0,
+                'KeyW': 1,
+                'KeyE': 2,
+                'KeyR': 3
+            };
+            if (stoveCodeMap[e.code] !== undefined) {
+                e.preventDefault();
+                const idx = stoveCodeMap[e.code];
+                flashElement(`stove-card-${idx}`);
+                handleStoveClick(idx);
+                return;
+            }
+
+            // 3) 요정 손님 1~3번 직접 서빙 (A, S, D)
+            const custCodeMap = {
+                'KeyA': 0,
+                'KeyS': 1,
+                'KeyD': 2
+            };
+            if (custCodeMap[e.code] !== undefined) {
+                e.preventDefault();
+                const idx = custCodeMap[e.code];
+                flashElement(`cust-card-${idx}`);
+                handleCustomerClick(idx);
+            }
+        });
+
+        // 초기 화면 렌더링
+        window.onload = function () {
+            // 슈슈핑 마스코트 SVG 삽입
+            const mascotSVG = getCuteCharacterSVG('shushu', 'happy');
+            document.getElementById('hud-mascot').innerHTML = mascotSVG;
+            document.getElementById('start-mascot').innerHTML = mascotSVG;
+            document.getElementById('shop-mascot').innerHTML = mascotSVG;
+
+            resetStoves();
+            renderCustomers();
+            renderStoves();
+            selectTool('water');
+        };
+    </script>
+</body>
+</html>
